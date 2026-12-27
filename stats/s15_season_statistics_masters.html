@@ -1,0 +1,3004 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0c121b">
+<title>F1UA Masters — Статистика сезону</title>
+<style>
+  :root {
+    --bg: #0a0e14;
+    --bg-panel: #101620;
+    --bg-elev: #161f2d;
+    --bg-elev-2: #1d293b;
+    --row-even: #111823;
+    --row-odd: #151d2a;
+    --row-hover: #1d2a3f;
+    --border: #202d40;
+    --border-strong: #2e405b;
+    --text: #edf3fb;
+    --text-dim: #9aaec8;
+    --text-muted: #647a96;
+
+    /* Masters Red Theme */
+    --masters: #ef4444;
+    --masters-bright: #f87171;
+    --masters-deep: #b91c1c;
+    --masters-soft: rgba(239, 68, 68, 0.14);
+    --masters-soft-2: rgba(239, 68, 68, 0.24);
+    --masters-border: rgba(239, 68, 68, 0.54);
+    --masters-glow: rgba(239, 68, 68, 0.24);
+
+    /* Semantic */
+    --good: #22c55e;
+    --warn: #f59e0b;
+    --bad: #ef5350;
+    --info: #f59e0b;
+    --gold: #facc15;
+    --silver: #cbd5e1;
+    --bronze: #fb923c;
+
+    /* Tyre Official Colors */
+    --tyre-hard: #e5e7eb;
+    --tyre-medium: #f5c518;
+    --tyre-soft: #ef4444;
+    --tyre-inter: #22c55e;
+    --tyre-wet: #3b82f6;
+
+    --shadow-col-l: 6px 0 14px -4px rgba(0, 0, 0, 0.65);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+    --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.65);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-xs: 6px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #7f1d1d 0%, #ef4444 30%, #fca5a5 50%, #ef4444 70%, #7f1d1d 100%);
+    z-index: 200;
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.55);
+  }
+
+  button, input, select { font-family: inherit; color: inherit; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .app {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 6px 2px 2px;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--masters-soft);
+    border: 1px solid var(--masters-border);
+    color: var(--masters-bright);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.2);
+    flex-shrink: 0;
+  }
+  .tier-badge .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--masters);
+    box-shadow: 0 0 8px var(--masters);
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: clamp(19px, 2.6vw, 25px);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #fff;
+    line-height: 1.15;
+  }
+  .subtitle {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--text-dim);
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .lang-switch {
+    display: inline-flex;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .lang-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    min-height: 32px;
+  }
+  .lang-btn:hover { color: #fff; background: var(--bg-elev); }
+  .lang-btn.active {
+    background: var(--masters-soft-2);
+    color: var(--masters-bright);
+    box-shadow: inset 0 0 0 1px var(--masters-border);
+  }
+
+  /* View Tabs */
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-dim);
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+    min-height: 38px;
+    flex-shrink: 0;
+  }
+  .tab-btn:hover { color: #fff; background: var(--bg-elev); }
+  .tab-btn.active {
+    background: var(--masters-soft);
+    color: #fff;
+    border-color: var(--masters-border);
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.14);
+  }
+  .tab-btn .badge-cnt {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--bg-elev-2);
+    color: var(--text-dim);
+    font-weight: 700;
+  }
+  .tab-btn.active .badge-cnt {
+    background: rgba(239, 68, 68, 0.26);
+    color: var(--masters-bright);
+  }
+
+  /* Global Filters */
+  .filters-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .search-wrap {
+    position: relative;
+    flex: 1 1 220px;
+    min-width: 180px;
+    display: flex;
+    align-items: center;
+  }
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    color: var(--text-muted);
+    pointer-events: none;
+    font-size: 13px;
+  }
+  .search-input {
+    width: 100%;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 58px 8px 32px;
+    font-size: 13px;
+    color: #fff;
+    outline: none;
+    min-height: 38px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .search-input:focus {
+    border-color: var(--masters);
+    box-shadow: 0 0 0 3px var(--masters-soft);
+  }
+  .search-input::placeholder { color: var(--text-muted); }
+  .search-meta {
+    position: absolute;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .search-cnt {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .icon-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-radius: 5px;
+    padding: 2px 6px;
+    font-size: 14px;
+    line-height: 1;
+    min-width: 24px;
+    min-height: 24px;
+  }
+  .icon-btn:hover { color: #fff; background: var(--bg-elev-2); }
+
+  .team-select {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 12.5px;
+    color: var(--text);
+    min-height: 38px;
+    outline: none;
+    cursor: pointer;
+    max-width: 210px;
+  }
+  .team-select:focus { border-color: var(--masters); }
+
+  .pill-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .filter-pill {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    min-height: 34px;
+    white-space: nowrap;
+  }
+  .filter-pill:hover { color: #fff; border-color: var(--border-strong); }
+  .filter-pill.active {
+    background: var(--masters-soft);
+    border-color: var(--masters-border);
+    color: var(--masters-bright);
+  }
+
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 38px;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .action-btn:hover { background: var(--bg-elev-2); border-color: var(--masters-border); color: #fff; }
+  .action-btn.primary {
+    background: var(--masters-soft);
+    border-color: var(--masters-border);
+    color: var(--masters-bright);
+  }
+  .action-btn.primary:hover {
+    background: var(--masters-soft-2);
+    color: #fff;
+  }
+
+  /* ALL 30 METRIC BUTTONS PANEL */
+  .metrics-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .metrics-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .metrics-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .metrics-panel-title .count-tag {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--masters-soft);
+    color: var(--masters-bright);
+    border: 1px solid var(--masters-border);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+  .metrics-hint {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  /* Mobile horizontal quick strip (hidden on desktop) */
+  .mobile-metric-bar {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mobile-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .mobile-strip::-webkit-scrollbar { display: none; }
+  .mobile-strip .metric-btn {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+  .mobile-expand-btn {
+    width: 100%;
+    justify-content: space-between;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    min-height: 40px;
+  }
+  .mobile-expand-btn .active-name {
+    color: var(--masters-bright);
+    font-weight: 700;
+    margin-left: 4px;
+  }
+
+  .metric-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .metric-group-row {
+    display: grid;
+    grid-template-columns: 162px 1fr;
+    gap: 8px;
+    align-items: start;
+  }
+  .metric-group-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+    padding: 7px 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .cat-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .metric-btn-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .metric-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.08s ease, box-shadow 0.14s ease;
+    min-height: 32px;
+    white-space: nowrap;
+  }
+  .metric-btn:hover {
+    background: var(--bg-elev-2);
+    border-color: var(--border-strong);
+    color: #fff;
+  }
+  .metric-btn:active { transform: translateY(1px); }
+  .metric-btn.active {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.26), rgba(185, 28, 28, 0.22));
+    border-color: var(--masters);
+    color: #fff;
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.38), 0 0 14px rgba(239, 68, 68, 0.18);
+  }
+  .metric-btn .dir {
+    font-size: 10px;
+    opacity: 0.72;
+    font-weight: 800;
+  }
+  .metric-btn.active .dir { color: var(--masters-bright); opacity: 1; }
+  .metric-btn .m-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Active Metric View Container */
+  .view-section { display: none; flex-direction: column; gap: 12px; }
+  .view-section.active { display: flex; }
+
+  .metric-hero {
+    background: linear-gradient(135deg, #111c2c 0%, #101620 65%, #0f1826 100%);
+    border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--masters);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .hero-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .hero-kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--masters-bright);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .hero-kicker .orig-col {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+    font-size: 11px;
+    background: rgba(255,255,255,0.04);
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+  .hero-dir-badge {
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--bg-elev-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-dim);
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+  }
+  .hero-dir-badge.up { color: var(--masters-bright); border-color: rgba(239,68,68,0.44); background: rgba(239,68,68,0.12); }
+  .hero-dir-badge.down { color: #67e8f9; border-color: rgba(34,211,238,0.4); background: rgba(34,211,238,0.1); }
+  .hero-title {
+    margin: 0;
+    font-size: clamp(18px, 2.3vw, 23px);
+    font-weight: 800;
+    color: #fff;
+  }
+  .hero-desc {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--text-dim);
+  }
+
+  .hero-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .kpi-card {
+    background: rgba(10, 14, 20, 0.55);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .kpi-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+  .kpi-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kpi-value.accent { color: var(--masters-bright); }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Podium Top-3 */
+  .podium-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .podium-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 13px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+  }
+  .podium-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+  .podium-card.p1::before { background: var(--gold); }
+  .podium-card.p2::before { background: var(--silver); }
+  .podium-card.p3::before { background: var(--bronze); }
+  .podium-card:hover {
+    background: var(--bg-elev);
+    border-color: var(--masters-border);
+    transform: translateY(-1px);
+  }
+  .podium-medal {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .p1 .podium-medal { background: rgba(250,204,21,0.16); color: var(--gold); border: 1px solid rgba(250,204,21,0.45); }
+  .p2 .podium-medal { background: rgba(203,213,225,0.14); color: var(--silver); border: 1px solid rgba(203,213,225,0.38); }
+  .p3 .podium-medal { background: rgba(251,146,60,0.14); color: var(--bronze); border: 1px solid rgba(251,146,60,0.38); }
+  .podium-info { flex: 1; min-width: 0; }
+  .podium-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .podium-team {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .podium-val {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--masters-bright);
+    flex-shrink: 0;
+    text-align: right;
+  }
+  .podium-val small {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  /* Tyre Sub-Filter & Legend */
+  .tyre-bar-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+  }
+  .tyre-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 30px;
+  }
+  .tyre-chip:hover { color: #fff; border-color: var(--border-strong); }
+  .tyre-chip.active {
+    background: var(--masters-soft);
+    border-color: var(--masters-border);
+    color: #fff;
+  }
+  .tyre-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1px solid rgba(0,0,0,0.35);
+  }
+
+  /* Chart Ranking Panel */
+  .chart-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .chart-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .chart-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 42px minmax(175px, 235px) 1fr 94px 66px;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-bottom: 1px solid rgba(32, 45, 64, 0.65);
+    cursor: pointer;
+    transition: background 0.12s ease;
+    position: relative;
+  }
+  .bar-row:last-child { border-bottom: none; }
+  .bar-row:nth-child(even) { background: rgba(255, 255, 255, 0.012); }
+  .bar-row:hover { background: var(--row-hover); }
+  .bar-row.is-null { opacity: 0.52; }
+  .bar-row.search-hit {
+    background: rgba(239, 68, 68, 0.12);
+    box-shadow: inset 3px 0 0 var(--masters);
+  }
+
+  .rank-pill {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 3px 0;
+    border-radius: 6px;
+    background: var(--bg-elev);
+    font-variant-numeric: tabular-nums;
+  }
+  .rank-pill.top1 { color: var(--gold); background: rgba(250,204,21,0.14); }
+  .rank-pill.top2 { color: var(--silver); background: rgba(203,213,225,0.12); }
+  .rank-pill.top3 { color: var(--bronze); background: rgba(251,146,60,0.12); }
+
+  .driver-cell {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 1px;
+  }
+  .driver-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .driver-sub {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .team-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .bar-track {
+    position: relative;
+    height: 22px;
+    background: rgba(255, 255, 255, 0.045);
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  .bar-track.diverging::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.3);
+    z-index: 2;
+  }
+  .bar-avg-line {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: rgba(255, 255, 255, 0.55);
+    z-index: 3;
+    pointer-events: none;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+  }
+  .bar-fill.green {
+    background: linear-gradient(90deg, #b91c1c 0%, #ef4444 65%, #f87171 100%);
+  }
+  .bar-fill.bad {
+    background: linear-gradient(90deg, #b45309 0%, #f59e0b 55%, #ef5350 100%);
+  }
+  .bar-fill.info {
+    background: linear-gradient(90deg, #0e7490 0%, #22d3ee 100%);
+  }
+  .bar-fill.div-pos {
+    position: absolute;
+    left: 50%;
+    border-radius: 0 5px 5px 0;
+    background: linear-gradient(90deg, #15803d, #4ade80);
+  }
+  .bar-fill.div-neg {
+    position: absolute;
+    right: 50%;
+    border-radius: 5px 0 0 5px;
+    background: linear-gradient(270deg, #b91c1c, #f87171);
+  }
+  .tyre-stack {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .tyre-seg {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #0b0e0d;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .tyre-seg.Wet { color: #fff; }
+  .tyre-seg.Soft { color: #fff; }
+
+  .bar-val {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #fff;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .bar-val.pos { color: var(--masters-bright); }
+  .bar-val.neg { color: #f87171; }
+  .bar-val.muted { color: var(--text-muted); font-weight: 500; }
+  .streak-star {
+    color: var(--masters-bright);
+    margin-left: 2px;
+    font-weight: 900;
+  }
+  .bar-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .bar-meta.delta-good { color: #4ade80; }
+  .bar-meta.delta-bad { color: #f87171; }
+
+  /* Full Table View */
+  .table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 74vh;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 0 0 var(--radius) var(--radius);
+    -webkit-overflow-scrolling: touch;
+    position: relative;
+  }
+  table.stats-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: max-content;
+    min-width: 100%;
+    font-size: 12.5px;
+  }
+  table.stats-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #151e2c;
+    color: var(--text-dim);
+    border-bottom: 2px solid var(--border-strong);
+    border-right: 1px solid rgba(32, 45, 64, 0.7);
+    padding: 9px 10px;
+    font-weight: 700;
+    font-size: 11px;
+    text-align: right;
+    vertical-align: bottom;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.14s ease, color 0.14s ease;
+    min-width: 82px;
+  }
+  table.stats-table thead th:hover { background: var(--bg-elev-2); color: #fff; }
+  table.stats-table thead th.col-active {
+    background: rgba(239, 68, 68, 0.22);
+    color: var(--masters-bright);
+    border-bottom-color: var(--masters);
+  }
+  table.stats-table thead th.col-flash {
+    animation: colFlash 1.2s ease;
+  }
+  @keyframes colFlash {
+    0% { background: rgba(239, 68, 68, 0.48); color: #fff; }
+    100% { background: rgba(239, 68, 68, 0.22); color: var(--masters-bright); }
+  }
+  table.stats-table thead th .sort-ind {
+    margin-left: 4px;
+    color: var(--masters-bright);
+    font-size: 10px;
+  }
+  table.stats-table thead th.align-left { text-align: left; }
+  table.stats-table thead th.align-center { text-align: center; }
+
+  table.stats-table tbody td {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(32, 45, 64, 0.65);
+    border-right: 1px solid rgba(32, 45, 64, 0.4);
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    background: var(--row-even);
+    transition: background 0.1s ease;
+  }
+  table.stats-table tbody tr:nth-child(odd) td { background: var(--row-odd); }
+  table.stats-table tbody tr:hover td { background: var(--row-hover) !important; cursor: pointer; }
+  table.stats-table tbody td.col-active {
+    box-shadow: inset 1px 0 0 rgba(239,68,68,0.48), inset -1px 0 0 rgba(239,68,68,0.48);
+  }
+  table.stats-table tbody td.align-left { text-align: left; }
+  table.stats-table tbody td.align-center { text-align: center; }
+  table.stats-table tbody td.is-null { color: var(--text-muted); }
+
+  /* Sticky Left Columns */
+  .sticky-pos {
+    position: sticky;
+    left: 0;
+    z-index: 12;
+    min-width: 46px !important;
+    max-width: 46px !important;
+    width: 46px;
+    text-align: center !important;
+  }
+  .sticky-driver {
+    position: sticky;
+    left: 46px;
+    z-index: 12;
+    min-width: 170px !important;
+    max-width: 195px;
+    text-align: left !important;
+    box-shadow: var(--shadow-col-l);
+  }
+  thead th.sticky-pos, thead th.sticky-driver {
+    z-index: 30 !important;
+    background: #151e2c !important;
+  }
+  tbody tr:nth-child(odd) td.sticky-pos, tbody tr:nth-child(odd) td.sticky-driver { background: var(--row-odd); }
+  tbody tr:nth-child(even) td.sticky-pos, tbody tr:nth-child(even) td.sticky-driver { background: var(--row-even); }
+
+  .td-driver-name { font-weight: 700; color: #fff; }
+  .td-team {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .mini-tyre-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 120px;
+  }
+  .mini-tyre-bar {
+    width: 78px;
+    height: 11px;
+    border-radius: 3px;
+    overflow: hidden;
+    display: flex;
+    background: rgba(255,255,255,0.06);
+    flex-shrink: 0;
+  }
+  .mini-tyre-txt { font-size: 10.5px; color: var(--text-dim); }
+
+  .group-toggle-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .grp-chip {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 28px;
+  }
+  .grp-chip.active {
+    background: var(--masters-soft);
+    border-color: var(--masters-border);
+    color: var(--masters-bright);
+  }
+
+  /* H2H Comparison View */
+  .h2h-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .h2h-header {
+    padding: 16px;
+    background: linear-gradient(180deg, #131f31 0%, #101620 100%);
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+  .h2h-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .h2h-select {
+    width: 100%;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    min-height: 42px;
+    cursor: pointer;
+    outline: none;
+  }
+  .h2h-select:focus { border-color: var(--masters); }
+  .h2h-driver-meta {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .h2h-vs-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .h2h-score {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 20px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+  .h2h-score .a { color: var(--masters-bright); }
+  .h2h-score .b { color: var(--info); }
+  .h2h-score .t { color: var(--text-muted); font-size: 12px; font-weight: 600; }
+  .h2h-swap {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    color: var(--text-dim);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .h2h-swap:hover { color: #fff; border-color: var(--masters-border); }
+
+  .h2h-cat-title {
+    padding: 8px 16px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .h2h-row {
+    display: grid;
+    grid-template-columns: 92px 1fr 185px 1fr 92px;
+    gap: 8px;
+    align-items: center;
+    padding: 9px 16px;
+    border-bottom: 1px solid rgba(32, 45, 64, 0.55);
+  }
+  .h2h-row:last-child { border-bottom: none; }
+  .h2h-val { font-size: 13.5px; font-weight: 700; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .h2h-val.left { text-align: right; }
+  .h2h-val.right { text-align: left; }
+  .h2h-val.win-a { color: var(--masters-bright); font-weight: 900; }
+  .h2h-val.win-b { color: #fcd34d; font-weight: 900; }
+  .h2h-metric-name {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.25;
+  }
+  .h2h-bar-bg {
+    height: 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 5px;
+    overflow: hidden;
+    display: flex;
+  }
+  .h2h-bar-bg.left { justify-content: flex-end; }
+  .h2h-bar-fill-a { height: 100%; background: var(--masters); border-radius: 5px 0 0 5px; opacity: 0.9; }
+  .h2h-bar-fill-a.lose { opacity: 0.35; }
+  .h2h-bar-fill-b { height: 100%; background: var(--info); border-radius: 0 5px 5px 0; opacity: 0.9; }
+  .h2h-bar-fill-b.lose { opacity: 0.35; }
+
+  /* Driver Modal / Bottom Sheet */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    z-index: 500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 860px;
+    max-height: 90vh;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    border-top: 3px solid var(--masters);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    animation: modalIn 0.18s ease-out;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .modal-head {
+    padding: 16px 18px;
+    background: linear-gradient(135deg, #132135 0%, #101620 100%);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .modal-title-block { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .modal-name-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .modal-pos {
+    padding: 3px 9px;
+    border-radius: 7px;
+    background: var(--masters-soft);
+    border: 1px solid var(--masters-border);
+    color: var(--masters-bright);
+    font-size: 13px;
+    font-weight: 900;
+  }
+  .modal-name {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .modal-badges { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 12px; color: var(--text-dim); }
+  .meta-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--text);
+  }
+  .modal-close {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-close:hover { background: var(--bg-elev-2); color: #fff; border-color: var(--masters-border); }
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .modal-visuals {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .mini-vis-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mini-vis-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+  .modal-stats-cat { display: flex; flex-direction: column; gap: 6px; }
+  .modal-cat-hdr {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .modal-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .mstat {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    transition: border-color 0.12s ease;
+  }
+  .mstat:hover { border-color: var(--masters-border); }
+  .mstat-label { font-size: 11px; color: var(--text-dim); line-height: 1.25; }
+  .mstat-val-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+  .mstat-val { font-size: 15px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+  .mstat-rank { font-size: 10.5px; font-weight: 700; color: var(--masters-bright); }
+  .mstat-bar { height: 4px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .mstat-bar > div { height: 100%; background: var(--masters); border-radius: 99px; }
+  .modal-foot {
+    padding: 10px 18px calc(10px + env(safe-area-inset-bottom));
+    background: var(--bg-elev);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Tooltip */
+  .tooltip {
+    position: fixed;
+    z-index: 900;
+    pointer-events: none;
+    background: rgba(10, 14, 20, 0.96);
+    border: 1px solid var(--masters-border);
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-size: 12px;
+    color: var(--text);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+    max-width: 260px;
+    display: none;
+  }
+  .tooltip .tt-name { font-weight: 800; color: #fff; margin-bottom: 3px; }
+  .tooltip .tt-row { display: flex; justify-content: space-between; gap: 12px; color: var(--text-dim); font-size: 11.5px; }
+  .tooltip .tt-row strong { color: var(--masters-bright); font-variant-numeric: tabular-nums; }
+
+  /* Footer Notes */
+  details.data-notes {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  details.data-notes summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--text);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  details.data-notes summary::before { content: "▸"; color: var(--masters-bright); transition: transform 0.15s ease; }
+  details.data-notes[open] summary::before { transform: rotate(90deg); }
+  details.data-notes ul { margin: 8px 0 2px; padding-left: 18px; line-height: 1.55; }
+
+  .empty-state {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13.5px;
+  }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .metric-group-row { grid-template-columns: 140px 1fr; }
+  }
+  @media (max-width: 820px) {
+    .podium-grid { grid-template-columns: 1fr; }
+    .modal-visuals { grid-template-columns: 1fr; }
+    .modal-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .h2h-header { grid-template-columns: 1fr; gap: 10px; }
+    .h2h-vs-box { order: 2; flex-direction: row; justify-content: center; }
+    .h2h-row { grid-template-columns: 64px 1fr 120px 1fr 64px; padding: 8px 10px; gap: 6px; }
+  }
+  @media (max-width: 760px) {
+    .app { padding: 12px 10px calc(22px + env(safe-area-inset-bottom)); gap: 10px; }
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi-grid .kpi-card:last-child { grid-column: span 2; }
+    .metrics-panel { padding: 10px; }
+    .mobile-metric-bar { display: flex; }
+    .metric-groups { display: none; }
+    .metric-groups.expanded { display: flex; }
+    .metric-group-row { grid-template-columns: 1fr; gap: 4px; }
+    .metric-group-label { padding: 4px 0 1px; }
+    .metric-btn { min-height: 38px; padding: 7px 11px; font-size: 12.5px; }
+    .team-select { max-width: none; flex: 1 1 140px; }
+    .sticky-driver { min-width: 132px !important; max-width: 148px; }
+    .bar-row {
+      grid-template-columns: 34px 1fr auto;
+      grid-template-areas:
+        "rank name val"
+        "rank track meta";
+      gap: 4px 8px;
+      padding: 10px 12px;
+    }
+    .bar-row .rank-pill { grid-area: rank; align-self: center; }
+    .bar-row .driver-cell { grid-area: name; }
+    .bar-row .bar-val { grid-area: val; align-self: center; font-size: 14px; }
+    .bar-row .bar-track { grid-area: track; height: 18px; }
+    .bar-row .bar-meta { grid-area: meta; align-self: center; font-size: 10.5px; }
+    .h2h-row {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        "lbl lbl"
+        "va vb";
+      gap: 3px 12px;
+      padding: 9px 12px;
+    }
+    .h2h-row .h2h-metric-name { grid-area: lbl; text-align: center; font-size: 11.5px; color: var(--text-dim); }
+    .h2h-row .h2h-val.left { grid-area: va; text-align: left; }
+    .h2h-row .h2h-val.right { grid-area: vb; text-align: right; }
+    .h2h-bar-bg { display: none; }
+    .modal-backdrop { padding: 0; align-items: flex-end; }
+    .modal { max-height: 92vh; border-radius: 16px 16px 0 0; }
+    .modal-close { width: 44px; height: 44px; }
+    .modal-stats-grid { grid-template-columns: 1fr 1fr; }
+    .table-scroll { max-height: 68vh; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-row">
+        <span class="tier-badge"><span class="dot"></span>MASTERS TIER</span>
+        <h1 id="pageTitle">Статистика сезону — Masters</h1>
+      </div>
+      <p class="subtitle" id="pageSubtitle"></p>
+    </div>
+    <div class="header-right">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button class="lang-btn active" data-lang="uk">UA</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs" role="tablist">
+    <button class="tab-btn active" data-tab="metric" id="tabMetric">📊 <span data-i18n="tab_metric">Рейтинг за метрикою</span> <span class="badge-cnt">30</span></button>
+    <button class="tab-btn" data-tab="table" id="tabTable">📋 <span data-i18n="tab_table">Таблиця (всі метрики)</span> <span class="badge-cnt" id="tblCountBadge">38</span></button>
+    <button class="tab-btn" data-tab="h2h" id="tabH2H">⚔️ <span data-i18n="tab_h2h">Порівняння H2H</span></button>
+  </nav>
+
+  <!-- Global Filters -->
+  <section class="filters-card">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" class="search-input" placeholder="Пошук пілота або команди..." autocomplete="off">
+      <div class="search-meta">
+        <span class="search-cnt num" id="searchCount"></span>
+        <button class="icon-btn" id="clearSearchBtn" title="Очистити" style="display:none;">×</button>
+      </div>
+    </div>
+
+    <select id="teamFilter" class="team-select" aria-label="Team filter"></select>
+
+    <div class="pill-group" id="racesFilterGroup">
+      <button class="filter-pill active" data-minraces="0" data-i18n="flt_all">Усі</button>
+      <button class="filter-pill" data-minraces="3">≥ 3</button>
+      <button class="filter-pill" data-minraces="5">≥ 5</button>
+      <button class="filter-pill" data-minraces="10">≥ 10</button>
+      <button class="filter-pill" data-teamonly="1" id="teamOnlyBtn" data-i18n="flt_team">З командою</button>
+    </div>
+
+    <button class="action-btn" id="resetFiltersBtn">↺ <span data-i18n="btn_reset">Скинути</span></button>
+    <button class="action-btn primary" id="exportCsvBtn">↓ <span data-i18n="btn_export">Експорт CSV</span></button>
+  </section>
+
+  <!-- 30 Metric Buttons Panel -->
+  <section class="metrics-panel" id="metricsPanel">
+    <div class="metrics-panel-head">
+      <div class="metrics-panel-title">
+        <span data-i18n="metrics_panel_lbl">Метрики сезону</span>
+        <span class="count-tag num">30</span>
+      </div>
+      <div class="metrics-hint" id="metricsHint"></div>
+    </div>
+
+    <!-- Mobile Quick Scroll Strip + Accordion -->
+    <div class="mobile-metric-bar">
+      <div class="mobile-strip" id="mobileMetricStrip"></div>
+      <button class="mobile-expand-btn" id="mobileExpandBtn" type="button">
+        <span><span data-i18n="mob_all_btn">Усі 30 кнопок</span>: <span class="active-name" id="mobileActiveMetricName"></span></span>
+        <span id="mobileExpandChevron">▾</span>
+      </button>
+    </div>
+
+    <!-- Grouped Grid (always shown on desktop, expandable on mobile) -->
+    <div class="metric-groups" id="metricGroupsContainer"></div>
+  </section>
+
+  <!-- VIEW 1: Active Metric Ranking -->
+  <section class="view-section active" id="view-metric">
+    <div class="metric-hero">
+      <div class="hero-top">
+        <div class="hero-title-wrap">
+          <div class="hero-kicker">
+            <span id="heroCategory"></span>
+            <span class="hero-dir-badge" id="heroDirBadge"></span>
+            <span class="orig-col" id="heroOrigCol"></span>
+          </div>
+          <h2 class="hero-title" id="heroTitle"></h2>
+          <p class="hero-desc" id="heroDesc"></p>
+        </div>
+        <div class="hero-controls">
+          <button class="filter-pill active" id="sortBestBtn" data-i18n="order_best">Кращі зверху</button>
+          <button class="filter-pill" id="sortWorstBtn" data-i18n="order_worst">Гірші зверху</button>
+          <button class="filter-pill" id="toggleNullBtn" data-i18n="hide_null">Ховати порожні</button>
+        </div>
+      </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+    </div>
+
+    <div id="tyreSubBar"></div>
+    <div class="podium-grid" id="podiumGrid"></div>
+
+    <div class="chart-card">
+      <div class="chart-toolbar">
+        <span id="chartToolbarInfo"></span>
+        <span id="chartToolbarLegend"></span>
+      </div>
+      <div class="chart-list" id="chartList"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: Full Table (all 30 metrics) -->
+  <section class="view-section" id="view-table">
+    <div class="table-toolbar">
+      <div class="group-toggle-wrap" id="tableGroupToggles"></div>
+      <div class="pill-group">
+        <button class="filter-pill active" id="heatmapToggleBtn">🟦 <span data-i18n="heatmap">Теплокарта</span></button>
+        <button class="filter-pill" id="resetSortTableBtn" data-i18n="sort_pos">Сорт: Поз.</button>
+      </div>
+    </div>
+    <div class="table-scroll" id="tableScrollWrap">
+      <table class="stats-table" id="fullStatsTable">
+        <thead id="fullTableHead"></thead>
+        <tbody id="fullTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- VIEW 3: H2H Comparison -->
+  <section class="view-section" id="view-h2h">
+    <div class="h2h-card">
+      <div class="h2h-header">
+        <div class="h2h-picker">
+          <select id="h2hSelectA" class="h2h-select" aria-label="Driver A"></select>
+          <div class="h2h-driver-meta" id="h2hMetaA"></div>
+        </div>
+        <div class="h2h-vs-box">
+          <div class="h2h-score" id="h2hScore"></div>
+          <button class="h2h-swap" id="h2hSwapBtn">⇄ <span data-i18n="swap">Поміняти</span></button>
+        </div>
+        <div class="h2h-picker">
+          <select id="h2hSelectB" class="h2h-select" aria-label="Driver B"></select>
+          <div class="h2h-driver-meta" id="h2hMetaB"></div>
+        </div>
+      </div>
+      <div id="h2hRows"></div>
+    </div>
+  </section>
+
+  <!-- Data Notes -->
+  <details class="data-notes">
+    <summary id="notesSummary">Про дані та примітки (season_statistics_masters.csv — тир Masters)</summary>
+    <ul id="notesList"></ul>
+  </details>
+</div>
+
+<!-- Driver Profile Modal -->
+<div class="modal-backdrop" id="driverModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalDriverName">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title-block">
+        <div class="modal-name-row">
+          <span class="modal-pos num" id="modalDriverPos"></span>
+          <h3 class="modal-name" id="modalDriverName"></h3>
+        </div>
+        <div class="modal-badges" id="modalDriverBadges"></div>
+      </div>
+      <button class="modal-close" id="modalCloseBtn" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <span style="font-size:11.5px;color:var(--text-muted);" id="modalFootHint"></span>
+      <button class="action-btn primary" id="modalCompareBtn">⚔️ <span data-i18n="compare_driver">Порівняти в H2H</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Tooltip -->
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const DRIVERS = [{"Position":1,"Driver":"Nikita Tatarchenko","Team":"Racing Bulls","Races":14,"Average Race Position":2.9,"Average Qual Position":4.7,"Average Points per Race":17.9,"Avg Grid to Finish Change":1.9,"Total Overtakes":138,"Avg Overtakes per Race":9.9,"Total Positions Lost":78,"Finish Rate %":100.0,"Lap Completion %":100.0,"Laps":817,"Best Finish Streak":"14*","Best Points Streak":"14*","Fastest Lap Count":0,"Avg Fastest Lap Position":6.3,"Best Max Speed":352,"Avg Max Speed":336.1,"Tyre Laps":817,"Tyre Compound Usage":"Hard 63% / Medium 32% / Intermediate 3% / Soft 2%","Avg Pit Stops per Race":1.8,"Avg Stint Length":20.9,"Penalty Points":3,"Total Penalty Time (All)":15,"Avg Penalty Time per Race (All)":1.1,"In-Game Penalty Time (Total)":0,"In-Game Penalty Time (Avg)":0.0,"Steward Penalty Time (Total)":15,"Steward Penalty Time (Avg)":1.1,"DNF Count":null,"Lead Laps":149,"Lead Distance (km)":779.9,"Rounds Leading Championship":14,"_tyres":{"Hard":63,"Medium":32,"Soft":2,"Intermediate":3,"Wet":0},"_finStreak":{"num":14,"active":true,"raw":"14*"},"_ptsStreak":{"num":14,"active":true,"raw":"14*"}},{"Position":2,"Driver":"Ivan Zhentychka","Team":"Williams","Races":14,"Average Race Position":3.2,"Average Qual Position":3.4,"Average Points per Race":15.1,"Avg Grid to Finish Change":0.1,"Total Overtakes":106,"Avg Overtakes per Race":7.6,"Total Positions Lost":102,"Finish Rate %":100.0,"Lap Completion %":100.0,"Laps":817,"Best Finish Streak":"14*","Best Points Streak":"14*","Fastest Lap Count":1,"Avg Fastest Lap Position":6.4,"Best Max Speed":352,"Avg Max Speed":335.3,"Tyre Laps":817,"Tyre Compound Usage":"Hard 53% / Medium 41% / Intermediate 4% / Soft 2%","Avg Pit Stops per Race":1.6,"Avg Stint Length":22.7,"Penalty Points":2,"Total Penalty Time (All)":41,"Avg Penalty Time per Race (All)":2.9,"In-Game Penalty Time (Total)":26,"In-Game Penalty Time (Avg)":1.9,"Steward Penalty Time (Total)":15,"Steward Penalty Time (Avg)":1.1,"DNF Count":null,"Lead Laps":156,"Lead Distance (km)":844.4,"Rounds Leading Championship":null,"_tyres":{"Hard":53,"Medium":41,"Soft":2,"Intermediate":4,"Wet":0},"_finStreak":{"num":14,"active":true,"raw":"14*"},"_ptsStreak":{"num":14,"active":true,"raw":"14*"}},{"Position":3,"Driver":"Daniel Erdevdi","Team":"Williams","Races":11,"Average Race Position":2.6,"Average Qual Position":1.8,"Average Points per Race":17.1,"Avg Grid to Finish Change":-0.8,"Total Overtakes":82,"Avg Overtakes per Race":8.2,"Total Positions Lost":74,"Finish Rate %":90.9,"Lap Completion %":93.1,"Laps":592,"Best Finish Streak":"8","Best Points Streak":"8","Fastest Lap Count":1,"Avg Fastest Lap Position":4.9,"Best Max Speed":352,"Avg Max Speed":334.5,"Tyre Laps":593,"Tyre Compound Usage":"Hard 53% / Medium 43% / Soft 4%","Avg Pit Stops per Race":1.7,"Avg Stint Length":19.8,"Penalty Points":1,"Total Penalty Time (All)":17,"Avg Penalty Time per Race (All)":1.5,"In-Game Penalty Time (Total)":12,"In-Game Penalty Time (Avg)":1.1,"Steward Penalty Time (Total)":5,"Steward Penalty Time (Avg)":0.5,"DNF Count":1,"Lead Laps":218,"Lead Distance (km)":912.9,"Rounds Leading Championship":null,"_tyres":{"Hard":53,"Medium":43,"Soft":4,"Intermediate":0,"Wet":0},"_finStreak":{"num":8,"active":false,"raw":"8"},"_ptsStreak":{"num":8,"active":false,"raw":"8"}},{"Position":4,"Driver":"Anton Chebotarov","Team":"McLaren","Races":13,"Average Race Position":3.5,"Average Qual Position":2.5,"Average Points per Race":13.4,"Avg Grid to Finish Change":-0.9,"Total Overtakes":121,"Avg Overtakes per Race":10.1,"Total Positions Lost":97,"Finish Rate %":92.3,"Lap Completion %":96.3,"Laps":739,"Best Finish Streak":"12*","Best Points Streak":"12*","Fastest Lap Count":4,"Avg Fastest Lap Position":4.5,"Best Max Speed":351,"Avg Max Speed":335.1,"Tyre Laps":739,"Tyre Compound Usage":"Hard 63% / Medium 35% / Soft 2% / Intermediate 1%","Avg Pit Stops per Race":1.8,"Avg Stint Length":20.0,"Penalty Points":4,"Total Penalty Time (All)":29,"Avg Penalty Time per Race (All)":2.2,"In-Game Penalty Time (Total)":9,"In-Game Penalty Time (Avg)":0.7,"Steward Penalty Time (Total)":20,"Steward Penalty Time (Avg)":1.5,"DNF Count":1,"Lead Laps":222,"Lead Distance (km)":1153.4,"Rounds Leading Championship":null,"_tyres":{"Hard":63,"Medium":35,"Soft":2,"Intermediate":1,"Wet":0},"_finStreak":{"num":12,"active":true,"raw":"12*"},"_ptsStreak":{"num":12,"active":true,"raw":"12*"}},{"Position":5,"Driver":"Timothy Lubavin","Team":"Racing Bulls","Races":14,"Average Race Position":4.4,"Average Qual Position":5.9,"Average Points per Race":12.3,"Avg Grid to Finish Change":0.8,"Total Overtakes":115,"Avg Overtakes per Race":8.2,"Total Positions Lost":91,"Finish Rate %":92.9,"Lap Completion %":94.2,"Laps":770,"Best Finish Streak":"8*","Best Points Streak":"8*","Fastest Lap Count":0,"Avg Fastest Lap Position":7.3,"Best Max Speed":352,"Avg Max Speed":336.0,"Tyre Laps":770,"Tyre Compound Usage":"Hard 57% / Medium 35% / Intermediate 4% / Soft 3%","Avg Pit Stops per Race":2.0,"Avg Stint Length":18.3,"Penalty Points":1,"Total Penalty Time (All)":20,"Avg Penalty Time per Race (All)":1.4,"In-Game Penalty Time (Total)":15,"In-Game Penalty Time (Avg)":1.1,"Steward Penalty Time (Total)":5,"Steward Penalty Time (Avg)":0.4,"DNF Count":1,"Lead Laps":45,"Lead Distance (km)":259.1,"Rounds Leading Championship":null,"_tyres":{"Hard":57,"Medium":35,"Soft":3,"Intermediate":4,"Wet":0},"_finStreak":{"num":8,"active":true,"raw":"8*"},"_ptsStreak":{"num":8,"active":true,"raw":"8*"}},{"Position":6,"Driver":"Volodymyr Fed","Team":"Haas","Races":14,"Average Race Position":7.6,"Average Qual Position":9.9,"Average Points per Race":7.7,"Avg Grid to Finish Change":2.2,"Total Overtakes":127,"Avg Overtakes per Race":9.1,"Total Positions Lost":87,"Finish Rate %":100.0,"Lap Completion %":99.9,"Laps":816,"Best Finish Streak":"14*","Best Points Streak":"14*","Fastest Lap Count":0,"Avg Fastest Lap Position":11.1,"Best Max Speed":352,"Avg Max Speed":336.0,"Tyre Laps":816,"Tyre Compound Usage":"Hard 65% / Medium 29% / Intermediate 4% / Soft 2%","Avg Pit Stops per Race":2.1,"Avg Stint Length":19.0,"Penalty Points":4,"Total Penalty Time (All)":22,"Avg Penalty Time per Race (All)":1.6,"In-Game Penalty Time (Total)":12,"In-Game Penalty Time (Avg)":0.9,"Steward Penalty Time (Total)":10,"Steward Penalty Time (Avg)":0.7,"DNF Count":null,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":65,"Medium":29,"Soft":2,"Intermediate":4,"Wet":0},"_finStreak":{"num":14,"active":true,"raw":"14*"},"_ptsStreak":{"num":14,"active":true,"raw":"14*"}},{"Position":7,"Driver":"Dmytro Kapko","Team":"Mercedes","Races":14,"Average Race Position":8.1,"Average Qual Position":9.8,"Average Points per Race":7.3,"Avg Grid to Finish Change":1.6,"Total Overtakes":90,"Avg Overtakes per Race":7.5,"Total Positions Lost":80,"Finish Rate %":100.0,"Lap Completion %":99.9,"Laps":816,"Best Finish Streak":"14*","Best Points Streak":"12*","Fastest Lap Count":1,"Avg Fastest Lap Position":9.0,"Best Max Speed":350,"Avg Max Speed":333.4,"Tyre Laps":816,"Tyre Compound Usage":"Hard 58% / Medium 32% / Soft 7% / Intermediate 3%","Avg Pit Stops per Race":2.3,"Avg Stint Length":17.7,"Penalty Points":4,"Total Penalty Time (All)":26,"Avg Penalty Time per Race (All)":1.9,"In-Game Penalty Time (Total)":6,"In-Game Penalty Time (Avg)":0.4,"Steward Penalty Time (Total)":20,"Steward Penalty Time (Avg)":1.4,"DNF Count":null,"Lead Laps":8,"Lead Distance (km)":15.2,"Rounds Leading Championship":null,"_tyres":{"Hard":58,"Medium":32,"Soft":7,"Intermediate":3,"Wet":0},"_finStreak":{"num":14,"active":true,"raw":"14*"},"_ptsStreak":{"num":12,"active":true,"raw":"12*"}},{"Position":8,"Driver":"Mykola Churbakov","Team":"Aston Martin","Races":11,"Average Race Position":6.4,"Average Qual Position":4.3,"Average Points per Race":8.5,"Avg Grid to Finish Change":-2.2,"Total Overtakes":106,"Avg Overtakes per Race":9.6,"Total Positions Lost":89,"Finish Rate %":90.9,"Lap Completion %":98.6,"Laps":630,"Best Finish Streak":"8*","Best Points Streak":"8*","Fastest Lap Count":1,"Avg Fastest Lap Position":6.9,"Best Max Speed":352,"Avg Max Speed":338.1,"Tyre Laps":638,"Tyre Compound Usage":"Hard 55% / Medium 35% / Soft 5% / Intermediate 4%","Avg Pit Stops per Race":2.2,"Avg Stint Length":18.2,"Penalty Points":null,"Total Penalty Time (All)":37,"Avg Penalty Time per Race (All)":3.4,"In-Game Penalty Time (Total)":37,"In-Game Penalty Time (Avg)":3.4,"Steward Penalty Time (Total)":0,"Steward Penalty Time (Avg)":0.0,"DNF Count":1,"Lead Laps":4,"Lead Distance (km)":19.7,"Rounds Leading Championship":null,"_tyres":{"Hard":55,"Medium":35,"Soft":5,"Intermediate":4,"Wet":0},"_finStreak":{"num":8,"active":true,"raw":"8*"},"_ptsStreak":{"num":8,"active":true,"raw":"8*"}},{"Position":9,"Driver":"Viacheslav Vasylenko","Team":"Ferrari","Races":12,"Average Race Position":9.3,"Average Qual Position":9.7,"Average Points per Race":5.5,"Avg Grid to Finish Change":-0.2,"Total Overtakes":131,"Avg Overtakes per Race":10.9,"Total Positions Lost":114,"Finish Rate %":91.7,"Lap Completion %":94.0,"Laps":654,"Best Finish Streak":"6*","Best Points Streak":"3","Fastest Lap Count":0,"Avg Fastest Lap Position":6.8,"Best Max Speed":352,"Avg Max Speed":334.1,"Tyre Laps":654,"Tyre Compound Usage":"Hard 51% / Medium 36% / Soft 8% / Intermediate 5%","Avg Pit Stops per Race":2.3,"Avg Stint Length":16.8,"Penalty Points":4,"Total Penalty Time (All)":26,"Avg Penalty Time per Race (All)":2.2,"In-Game Penalty Time (Total)":6,"In-Game Penalty Time (Avg)":0.5,"Steward Penalty Time (Total)":20,"Steward Penalty Time (Avg)":1.7,"DNF Count":1,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":51,"Medium":36,"Soft":8,"Intermediate":5,"Wet":0},"_finStreak":{"num":6,"active":true,"raw":"6*"},"_ptsStreak":{"num":3,"active":false,"raw":"3"}},{"Position":10,"Driver":"Maksym Rusov","Team":"Ferrari","Races":11,"Average Race Position":10.1,"Average Qual Position":10.8,"Average Points per Race":5.2,"Avg Grid to Finish Change":0.6,"Total Overtakes":98,"Avg Overtakes per Race":8.9,"Total Positions Lost":108,"Finish Rate %":100.0,"Lap Completion %":99.7,"Laps":638,"Best Finish Streak":"11*","Best Points Streak":"6","Fastest Lap Count":2,"Avg Fastest Lap Position":7.1,"Best Max Speed":351,"Avg Max Speed":336.3,"Tyre Laps":638,"Tyre Compound Usage":"Hard 51% / Medium 32% / Soft 12% / Intermediate 5%","Avg Pit Stops per Race":2.3,"Avg Stint Length":17.7,"Penalty Points":2,"Total Penalty Time (All)":35,"Avg Penalty Time per Race (All)":3.2,"In-Game Penalty Time (Total)":25,"In-Game Penalty Time (Avg)":2.3,"Steward Penalty Time (Total)":10,"Steward Penalty Time (Avg)":0.9,"DNF Count":null,"Lead Laps":8,"Lead Distance (km)":50.4,"Rounds Leading Championship":null,"_tyres":{"Hard":51,"Medium":32,"Soft":12,"Intermediate":5,"Wet":0},"_finStreak":{"num":11,"active":true,"raw":"11*"},"_ptsStreak":{"num":6,"active":false,"raw":"6"}},{"Position":11,"Driver":"Marko Yemets","Team":null,"Races":4,"Average Race Position":4.5,"Average Qual Position":7.5,"Average Points per Race":11.8,"Avg Grid to Finish Change":3.0,"Total Overtakes":33,"Avg Overtakes per Race":8.3,"Total Positions Lost":14,"Finish Rate %":100.0,"Lap Completion %":100.0,"Laps":227,"Best Finish Streak":"4*","Best Points Streak":"4*","Fastest Lap Count":0,"Avg Fastest Lap Position":6.5,"Best Max Speed":348,"Avg Max Speed":332.5,"Tyre Laps":227,"Tyre Compound Usage":"Hard 64% / Medium 30% / Soft 6%","Avg Pit Stops per Race":2.3,"Avg Stint Length":17.5,"Penalty Points":null,"Total Penalty Time (All)":3,"Avg Penalty Time per Race (All)":0.8,"In-Game Penalty Time (Total)":3,"In-Game Penalty Time (Avg)":0.8,"Steward Penalty Time (Total)":0,"Steward Penalty Time (Avg)":0.0,"DNF Count":null,"Lead Laps":4,"Lead Distance (km)":16.7,"Rounds Leading Championship":null,"_tyres":{"Hard":64,"Medium":30,"Soft":6,"Intermediate":0,"Wet":0},"_finStreak":{"num":4,"active":true,"raw":"4*"},"_ptsStreak":{"num":4,"active":true,"raw":"4*"}},{"Position":12,"Driver":"Yulian Hulyk","Team":"Mercedes","Races":8,"Average Race Position":9.9,"Average Qual Position":10.1,"Average Points per Race":5.1,"Avg Grid to Finish Change":0.6,"Total Overtakes":42,"Avg Overtakes per Race":6.0,"Total Positions Lost":51,"Finish Rate %":87.5,"Lap Completion %":87.4,"Laps":417,"Best Finish Streak":"7","Best Points Streak":"4","Fastest Lap Count":0,"Avg Fastest Lap Position":6.1,"Best Max Speed":350,"Avg Max Speed":336.3,"Tyre Laps":418,"Tyre Compound Usage":"Hard 41% / Medium 38% / Soft 14% / Intermediate 7%","Avg Pit Stops per Race":2.5,"Avg Stint Length":14.9,"Penalty Points":10,"Total Penalty Time (All)":89,"Avg Penalty Time per Race (All)":11.1,"In-Game Penalty Time (Total)":54,"In-Game Penalty Time (Avg)":6.8,"Steward Penalty Time (Total)":35,"Steward Penalty Time (Avg)":4.4,"DNF Count":1,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":41,"Medium":38,"Soft":14,"Intermediate":7,"Wet":0},"_finStreak":{"num":7,"active":false,"raw":"7"},"_ptsStreak":{"num":4,"active":false,"raw":"4"}},{"Position":13,"Driver":"Nikita Trufanov","Team":"Audi","Races":14,"Average Race Position":12.2,"Average Qual Position":12.9,"Average Points per Race":2.7,"Avg Grid to Finish Change":1.5,"Total Overtakes":94,"Avg Overtakes per Race":6.7,"Total Positions Lost":98,"Finish Rate %":78.6,"Lap Completion %":97.8,"Laps":799,"Best Finish Streak":"4","Best Points Streak":"4","Fastest Lap Count":0,"Avg Fastest Lap Position":14.5,"Best Max Speed":350,"Avg Max Speed":332.1,"Tyre Laps":799,"Tyre Compound Usage":"Hard 59% / Medium 35% / Intermediate 4% / Soft 3%","Avg Pit Stops per Race":2.4,"Avg Stint Length":16.3,"Penalty Points":1,"Total Penalty Time (All)":60,"Avg Penalty Time per Race (All)":4.3,"In-Game Penalty Time (Total)":55,"In-Game Penalty Time (Avg)":3.9,"Steward Penalty Time (Total)":5,"Steward Penalty Time (Avg)":0.4,"DNF Count":3,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":59,"Medium":35,"Soft":3,"Intermediate":4,"Wet":0},"_finStreak":{"num":4,"active":false,"raw":"4"},"_ptsStreak":{"num":4,"active":false,"raw":"4"}},{"Position":14,"Driver":"Serhii Yaniuk","Team":"Aston Martin","Races":14,"Average Race Position":12.8,"Average Qual Position":11.6,"Average Points per Race":2.1,"Avg Grid to Finish Change":-0.9,"Total Overtakes":83,"Avg Overtakes per Race":6.4,"Total Positions Lost":113,"Finish Rate %":78.6,"Lap Completion %":86.9,"Laps":710,"Best Finish Streak":"7*","Best Points Streak":"5*","Fastest Lap Count":0,"Avg Fastest Lap Position":11.1,"Best Max Speed":350,"Avg Max Speed":332.5,"Tyre Laps":710,"Tyre Compound Usage":"Hard 60% / Medium 33% / Intermediate 4% / Soft 3% / Wet 1%","Avg Pit Stops per Race":2.3,"Avg Stint Length":15.4,"Penalty Points":7,"Total Penalty Time (All)":64,"Avg Penalty Time per Race (All)":4.6,"In-Game Penalty Time (Total)":39,"In-Game Penalty Time (Avg)":2.8,"Steward Penalty Time (Total)":25,"Steward Penalty Time (Avg)":1.8,"DNF Count":3,"Lead Laps":3,"Lead Distance (km)":1.2,"Rounds Leading Championship":null,"_tyres":{"Hard":60,"Medium":33,"Soft":3,"Intermediate":4,"Wet":1},"_finStreak":{"num":7,"active":true,"raw":"7*"},"_ptsStreak":{"num":5,"active":true,"raw":"5*"}},{"Position":15,"Driver":"Valentyn Filatov","Team":"Red Bull","Races":8,"Average Race Position":11.0,"Average Qual Position":10.6,"Average Points per Race":3.5,"Avg Grid to Finish Change":0.1,"Total Overtakes":61,"Avg Overtakes per Race":7.6,"Total Positions Lost":58,"Finish Rate %":87.5,"Lap Completion %":91.6,"Laps":394,"Best Finish Streak":"7*","Best Points Streak":"5","Fastest Lap Count":0,"Avg Fastest Lap Position":10.9,"Best Max Speed":352,"Avg Max Speed":337.9,"Tyre Laps":394,"Tyre Compound Usage":"Hard 47% / Medium 42% / Soft 11%","Avg Pit Stops per Race":2.1,"Avg Stint Length":15.8,"Penalty Points":6,"Total Penalty Time (All)":44,"Avg Penalty Time per Race (All)":5.5,"In-Game Penalty Time (Total)":9,"In-Game Penalty Time (Avg)":1.1,"Steward Penalty Time (Total)":35,"Steward Penalty Time (Avg)":4.4,"DNF Count":1,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":47,"Medium":42,"Soft":11,"Intermediate":0,"Wet":0},"_finStreak":{"num":7,"active":true,"raw":"7*"},"_ptsStreak":{"num":5,"active":false,"raw":"5"}},{"Position":16,"Driver":"Yaroslav Loboda","Team":"McLaren","Races":7,"Average Race Position":11.0,"Average Qual Position":13.6,"Average Points per Race":3.4,"Avg Grid to Finish Change":1.7,"Total Overtakes":43,"Avg Overtakes per Race":6.1,"Total Positions Lost":53,"Finish Rate %":85.7,"Lap Completion %":88.9,"Laps":385,"Best Finish Streak":"6*","Best Points Streak":"3*","Fastest Lap Count":0,"Avg Fastest Lap Position":14.9,"Best Max Speed":349,"Avg Max Speed":331.4,"Tyre Laps":385,"Tyre Compound Usage":"Hard 72% / Medium 25% / Soft 3%","Avg Pit Stops per Race":1.6,"Avg Stint Length":21.4,"Penalty Points":4,"Total Penalty Time (All)":44,"Avg Penalty Time per Race (All)":6.3,"In-Game Penalty Time (Total)":24,"In-Game Penalty Time (Avg)":3.4,"Steward Penalty Time (Total)":20,"Steward Penalty Time (Avg)":2.9,"DNF Count":1,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":72,"Medium":25,"Soft":3,"Intermediate":0,"Wet":0},"_finStreak":{"num":6,"active":true,"raw":"6*"},"_ptsStreak":{"num":3,"active":true,"raw":"3*"}},{"Position":17,"Driver":"Nazar Hospodyn","Team":"Haas","Races":14,"Average Race Position":14.2,"Average Qual Position":14.8,"Average Points per Race":1.3,"Avg Grid to Finish Change":-0.3,"Total Overtakes":81,"Avg Overtakes per Race":6.8,"Total Positions Lost":92,"Finish Rate %":78.6,"Lap Completion %":82.6,"Laps":675,"Best Finish Streak":"4","Best Points Streak":"3","Fastest Lap Count":0,"Avg Fastest Lap Position":15.6,"Best Max Speed":350,"Avg Max Speed":332.7,"Tyre Laps":677,"Tyre Compound Usage":"Hard 58% / Medium 31% / Soft 7% / Intermediate 5%","Avg Pit Stops per Race":2.2,"Avg Stint Length":15.0,"Penalty Points":3,"Total Penalty Time (All)":60,"Avg Penalty Time per Race (All)":4.3,"In-Game Penalty Time (Total)":45,"In-Game Penalty Time (Avg)":3.2,"Steward Penalty Time (Total)":15,"Steward Penalty Time (Avg)":1.1,"DNF Count":3,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":58,"Medium":31,"Soft":7,"Intermediate":5,"Wet":0},"_finStreak":{"num":4,"active":false,"raw":"4"},"_ptsStreak":{"num":3,"active":false,"raw":"3"}},{"Position":18,"Driver":"Denys Meretskyi","Team":null,"Races":3,"Average Race Position":10.7,"Average Qual Position":13.7,"Average Points per Race":4.3,"Avg Grid to Finish Change":3.0,"Total Overtakes":15,"Avg Overtakes per Race":5.0,"Total Positions Lost":22,"Finish Rate %":100.0,"Lap Completion %":100.0,"Laps":152,"Best Finish Streak":"3*","Best Points Streak":"3*","Fastest Lap Count":0,"Avg Fastest Lap Position":15.3,"Best Max Speed":344,"Avg Max Speed":341.3,"Tyre Laps":152,"Tyre Compound Usage":"Hard 71% / Medium 29%","Avg Pit Stops per Race":2.0,"Avg Stint Length":16.9,"Penalty Points":null,"Total Penalty Time (All)":0,"Avg Penalty Time per Race (All)":0.0,"In-Game Penalty Time (Total)":0,"In-Game Penalty Time (Avg)":0.0,"Steward Penalty Time (Total)":0,"Steward Penalty Time (Avg)":0.0,"DNF Count":null,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":71,"Medium":29,"Soft":0,"Intermediate":0,"Wet":0},"_finStreak":{"num":3,"active":true,"raw":"3*"},"_ptsStreak":{"num":3,"active":true,"raw":"3*"}},{"Position":19,"Driver":"Denys Zabarnyi","Team":null,"Races":5,"Average Race Position":13.0,"Average Qual Position":14.8,"Average Points per Race":2.4,"Avg Grid to Finish Change":1.8,"Total Overtakes":66,"Avg Overtakes per Race":13.2,"Total Positions Lost":77,"Finish Rate %":100.0,"Lap Completion %":99.0,"Laps":298,"Best Finish Streak":"5*","Best Points Streak":"2","Fastest Lap Count":0,"Avg Fastest Lap Position":13.4,"Best Max Speed":351,"Avg Max Speed":327.4,"Tyre Laps":298,"Tyre Compound Usage":"Medium 53% / Hard 47%","Avg Pit Stops per Race":1.8,"Avg Stint Length":21.3,"Penalty Points":3,"Total Penalty Time (All)":15,"Avg Penalty Time per Race (All)":3.0,"In-Game Penalty Time (Total)":0,"In-Game Penalty Time (Avg)":0.0,"Steward Penalty Time (Total)":15,"Steward Penalty Time (Avg)":3.0,"DNF Count":null,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":47,"Medium":53,"Soft":0,"Intermediate":0,"Wet":0},"_finStreak":{"num":5,"active":true,"raw":"5*"},"_ptsStreak":{"num":2,"active":false,"raw":"2"}},{"Position":20,"Driver":"Yaroslav Myrchik","Team":null,"Races":5,"Average Race Position":13.0,"Average Qual Position":14.4,"Average Points per Race":2.2,"Avg Grid to Finish Change":1.4,"Total Overtakes":31,"Avg Overtakes per Race":6.2,"Total Positions Lost":43,"Finish Rate %":100.0,"Lap Completion %":99.3,"Laps":304,"Best Finish Streak":"5*","Best Points Streak":"2","Fastest Lap Count":1,"Avg Fastest Lap Position":7.4,"Best Max Speed":349,"Avg Max Speed":338.8,"Tyre Laps":304,"Tyre Compound Usage":"Hard 74% / Medium 25% / Intermediate 1%","Avg Pit Stops per Race":2.6,"Avg Stint Length":16.9,"Penalty Points":2,"Total Penalty Time (All)":24,"Avg Penalty Time per Race (All)":4.8,"In-Game Penalty Time (Total)":19,"In-Game Penalty Time (Avg)":3.8,"Steward Penalty Time (Total)":5,"Steward Penalty Time (Avg)":1.0,"DNF Count":null,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":74,"Medium":25,"Soft":0,"Intermediate":1,"Wet":0},"_finStreak":{"num":5,"active":true,"raw":"5*"},"_ptsStreak":{"num":2,"active":false,"raw":"2"}},{"Position":21,"Driver":"Hlib Kulahin","Team":null,"Races":2,"Average Race Position":10.0,"Average Qual Position":12.0,"Average Points per Race":5.0,"Avg Grid to Finish Change":2.0,"Total Overtakes":13,"Avg Overtakes per Race":6.5,"Total Positions Lost":12,"Finish Rate %":100.0,"Lap Completion %":100.0,"Laps":128,"Best Finish Streak":"2*","Best Points Streak":"2*","Fastest Lap Count":0,"Avg Fastest Lap Position":13.5,"Best Max Speed":350,"Avg Max Speed":348.0,"Tyre Laps":128,"Tyre Compound Usage":"Hard 78% / Medium 22%","Avg Pit Stops per Race":2.0,"Avg Stint Length":21.3,"Penalty Points":null,"Total Penalty Time (All)":6,"Avg Penalty Time per Race (All)":3.0,"In-Game Penalty Time (Total)":6,"In-Game Penalty Time (Avg)":3.0,"Steward Penalty Time (Total)":0,"Steward Penalty Time (Avg)":0.0,"DNF Count":null,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":78,"Medium":22,"Soft":0,"Intermediate":0,"Wet":0},"_finStreak":{"num":2,"active":true,"raw":"2*"},"_ptsStreak":{"num":2,"active":true,"raw":"2*"}},{"Position":22,"Driver":"Oleksandr Korzhovskiy","Team":null,"Races":6,"Average Race Position":14.4,"Average Qual Position":15.0,"Average Points per Race":1.3,"Avg Grid to Finish Change":1.0,"Total Overtakes":21,"Avg Overtakes per Race":4.2,"Total Positions Lost":25,"Finish Rate %":83.3,"Lap Completion %":81.6,"Laps":271,"Best Finish Streak":"3*","Best Points Streak":"1","Fastest Lap Count":0,"Avg Fastest Lap Position":9.8,"Best Max Speed":349,"Avg Max Speed":337.6,"Tyre Laps":273,"Tyre Compound Usage":"Hard 57% / Medium 31% / Soft 9% / Intermediate 3%","Avg Pit Stops per Race":3.8,"Avg Stint Length":10.9,"Penalty Points":1,"Total Penalty Time (All)":55,"Avg Penalty Time per Race (All)":9.2,"In-Game Penalty Time (Total)":15,"In-Game Penalty Time (Avg)":2.5,"Steward Penalty Time (Total)":40,"Steward Penalty Time (Avg)":6.7,"DNF Count":1,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":57,"Medium":31,"Soft":9,"Intermediate":3,"Wet":0},"_finStreak":{"num":3,"active":true,"raw":"3*"},"_ptsStreak":{"num":1,"active":false,"raw":"1"}},{"Position":23,"Driver":"Fedir Davydov","Team":null,"Races":5,"Average Race Position":12.7,"Average Qual Position":17.8,"Average Points per Race":1.4,"Avg Grid to Finish Change":3.3,"Total Overtakes":12,"Avg Overtakes per Race":4.0,"Total Positions Lost":30,"Finish Rate %":60.0,"Lap Completion %":67.9,"Laps":212,"Best Finish Streak":"3","Best Points Streak":"2","Fastest Lap Count":1,"Avg Fastest Lap Position":12.5,"Best Max Speed":351,"Avg Max Speed":323.8,"Tyre Laps":213,"Tyre Compound Usage":"Hard 63% / Medium 25% / Soft 12%","Avg Pit Stops per Race":2.0,"Avg Stint Length":16.4,"Penalty Points":6,"Total Penalty Time (All)":42,"Avg Penalty Time per Race (All)":8.4,"In-Game Penalty Time (Total)":12,"In-Game Penalty Time (Avg)":2.4,"Steward Penalty Time (Total)":30,"Steward Penalty Time (Avg)":6.0,"DNF Count":2,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":63,"Medium":25,"Soft":12,"Intermediate":0,"Wet":0},"_finStreak":{"num":3,"active":false,"raw":"3"},"_ptsStreak":{"num":2,"active":false,"raw":"2"}},{"Position":24,"Driver":"Mykola Petrov","Team":null,"Races":6,"Average Race Position":14.0,"Average Qual Position":16.8,"Average Points per Race":1.2,"Avg Grid to Finish Change":2.8,"Total Overtakes":30,"Avg Overtakes per Race":5.0,"Total Positions Lost":53,"Finish Rate %":100.0,"Lap Completion %":99.1,"Laps":347,"Best Finish Streak":"6*","Best Points Streak":"3","Fastest Lap Count":2,"Avg Fastest Lap Position":8.7,"Best Max Speed":345,"Avg Max Speed":332.2,"Tyre Laps":347,"Tyre Compound Usage":"Hard 53% / Medium 43% / Soft 5%","Avg Pit Stops per Race":2.3,"Avg Stint Length":17.4,"Penalty Points":1,"Total Penalty Time (All)":36,"Avg Penalty Time per Race (All)":6.0,"In-Game Penalty Time (Total)":31,"In-Game Penalty Time (Avg)":5.2,"Steward Penalty Time (Total)":5,"Steward Penalty Time (Avg)":0.8,"DNF Count":null,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":53,"Medium":43,"Soft":5,"Intermediate":0,"Wet":0},"_finStreak":{"num":6,"active":true,"raw":"6*"},"_ptsStreak":{"num":3,"active":false,"raw":"3"}},{"Position":25,"Driver":"Arthur Zelinskiy","Team":null,"Races":4,"Average Race Position":14.8,"Average Qual Position":18.8,"Average Points per Race":1.2,"Avg Grid to Finish Change":4.0,"Total Overtakes":33,"Avg Overtakes per Race":8.3,"Total Positions Lost":42,"Finish Rate %":100.0,"Lap Completion %":98.6,"Laps":217,"Best Finish Streak":"4*","Best Points Streak":"1","Fastest Lap Count":0,"Avg Fastest Lap Position":17.3,"Best Max Speed":342,"Avg Max Speed":333.3,"Tyre Laps":217,"Tyre Compound Usage":"Hard 46% / Medium 41% / Intermediate 13%","Avg Pit Stops per Race":1.5,"Avg Stint Length":21.7,"Penalty Points":2,"Total Penalty Time (All)":15,"Avg Penalty Time per Race (All)":3.8,"In-Game Penalty Time (Total)":15,"In-Game Penalty Time (Avg)":3.8,"Steward Penalty Time (Total)":0,"Steward Penalty Time (Avg)":0.0,"DNF Count":null,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":46,"Medium":41,"Soft":0,"Intermediate":13,"Wet":0},"_finStreak":{"num":4,"active":true,"raw":"4*"},"_ptsStreak":{"num":1,"active":false,"raw":"1"}},{"Position":26,"Driver":"Hrihorii Kalashnyk","Team":"Audi","Races":10,"Average Race Position":13.0,"Average Qual Position":18.6,"Average Points per Race":0.4,"Avg Grid to Finish Change":7.0,"Total Overtakes":58,"Avg Overtakes per Race":9.7,"Total Positions Lost":53,"Finish Rate %":20.0,"Lap Completion %":58.9,"Laps":341,"Best Finish Streak":"1","Best Points Streak":"1","Fastest Lap Count":0,"Avg Fastest Lap Position":18.0,"Best Max Speed":349,"Avg Max Speed":328.3,"Tyre Laps":344,"Tyre Compound Usage":"Hard 55% / Medium 42% / Soft 3%","Avg Pit Stops per Race":2.1,"Avg Stint Length":10.8,"Penalty Points":8,"Total Penalty Time (All)":46,"Avg Penalty Time per Race (All)":4.6,"In-Game Penalty Time (Total)":21,"In-Game Penalty Time (Avg)":2.1,"Steward Penalty Time (Total)":25,"Steward Penalty Time (Avg)":2.5,"DNF Count":8,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":55,"Medium":42,"Soft":3,"Intermediate":0,"Wet":0},"_finStreak":{"num":1,"active":false,"raw":"1"},"_ptsStreak":{"num":1,"active":false,"raw":"1"}},{"Position":27,"Driver":"Artemiy Dolganov","Team":null,"Races":4,"Average Race Position":15.5,"Average Qual Position":15.0,"Average Points per Race":1.0,"Avg Grid to Finish Change":-2.5,"Total Overtakes":36,"Avg Overtakes per Race":9.0,"Total Positions Lost":39,"Finish Rate %":50.0,"Lap Completion %":67.6,"Laps":150,"Best Finish Streak":"2*","Best Points Streak":"1","Fastest Lap Count":0,"Avg Fastest Lap Position":12.5,"Best Max Speed":349,"Avg Max Speed":344.8,"Tyre Laps":150,"Tyre Compound Usage":"Hard 46% / Medium 44% / Soft 10%","Avg Pit Stops per Race":3.0,"Avg Stint Length":11.5,"Penalty Points":1,"Total Penalty Time (All)":18,"Avg Penalty Time per Race (All)":4.5,"In-Game Penalty Time (Total)":18,"In-Game Penalty Time (Avg)":4.5,"Steward Penalty Time (Total)":0,"Steward Penalty Time (Avg)":0.0,"DNF Count":2,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":46,"Medium":44,"Soft":10,"Intermediate":0,"Wet":0},"_finStreak":{"num":2,"active":true,"raw":"2*"},"_ptsStreak":{"num":1,"active":false,"raw":"1"}},{"Position":28,"Driver":"Oleksii Baturin","Team":null,"Races":3,"Average Race Position":15.0,"Average Qual Position":16.3,"Average Points per Race":1.3,"Avg Grid to Finish Change":0.5,"Total Overtakes":5,"Avg Overtakes per Race":2.5,"Total Positions Lost":19,"Finish Rate %":66.7,"Lap Completion %":74.8,"Laps":122,"Best Finish Streak":"2*","Best Points Streak":"1*","Fastest Lap Count":0,"Avg Fastest Lap Position":18.0,"Best Max Speed":344,"Avg Max Speed":332.7,"Tyre Laps":122,"Tyre Compound Usage":"Medium 53% / Hard 47%","Avg Pit Stops per Race":3.0,"Avg Stint Length":10.2,"Penalty Points":null,"Total Penalty Time (All)":6,"Avg Penalty Time per Race (All)":2.0,"In-Game Penalty Time (Total)":6,"In-Game Penalty Time (Avg)":2.0,"Steward Penalty Time (Total)":0,"Steward Penalty Time (Avg)":0.0,"DNF Count":1,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":47,"Medium":53,"Soft":0,"Intermediate":0,"Wet":0},"_finStreak":{"num":2,"active":true,"raw":"2*"},"_ptsStreak":{"num":1,"active":true,"raw":"1*"}},{"Position":29,"Driver":"Yevhenii Panchenko","Team":null,"Races":1,"Average Race Position":null,"Average Qual Position":null,"Average Points per Race":4.0,"Avg Grid to Finish Change":0.0,"Total Overtakes":6,"Avg Overtakes per Race":0.0,"Total Positions Lost":6,"Finish Rate %":100.0,"Lap Completion %":100.0,"Laps":62,"Best Finish Streak":"1*","Best Points Streak":"1*","Fastest Lap Count":0,"Avg Fastest Lap Position":18.0,"Best Max Speed":312,"Avg Max Speed":312.0,"Tyre Laps":62,"Tyre Compound Usage":"Medium 63% / Hard 37%","Avg Pit Stops per Race":0.0,"Avg Stint Length":20.7,"Penalty Points":null,"Total Penalty Time (All)":0,"Avg Penalty Time per Race (All)":0.0,"In-Game Penalty Time (Total)":0,"In-Game Penalty Time (Avg)":0.0,"Steward Penalty Time (Total)":0,"Steward Penalty Time (Avg)":0.0,"DNF Count":null,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":37,"Medium":63,"Soft":0,"Intermediate":0,"Wet":0},"_finStreak":{"num":1,"active":true,"raw":"1*"},"_ptsStreak":{"num":1,"active":true,"raw":"1*"}},{"Position":30,"Driver":"Mykhailo Haidai","Team":null,"Races":1,"Average Race Position":null,"Average Qual Position":null,"Average Points per Race":3.0,"Avg Grid to Finish Change":0.0,"Total Overtakes":7,"Avg Overtakes per Race":0.0,"Total Positions Lost":6,"Finish Rate %":100.0,"Lap Completion %":100.0,"Laps":53,"Best Finish Streak":"1*","Best Points Streak":"1*","Fastest Lap Count":0,"Avg Fastest Lap Position":14.0,"Best Max Speed":338,"Avg Max Speed":338.0,"Tyre Laps":53,"Tyre Compound Usage":"Hard 58% / Medium 42%","Avg Pit Stops per Race":0.0,"Avg Stint Length":26.5,"Penalty Points":null,"Total Penalty Time (All)":0,"Avg Penalty Time per Race (All)":0.0,"In-Game Penalty Time (Total)":0,"In-Game Penalty Time (Avg)":0.0,"Steward Penalty Time (Total)":0,"Steward Penalty Time (Avg)":0.0,"DNF Count":null,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":58,"Medium":42,"Soft":0,"Intermediate":0,"Wet":0},"_finStreak":{"num":1,"active":true,"raw":"1*"},"_ptsStreak":{"num":1,"active":true,"raw":"1*"}},{"Position":31,"Driver":"Viktor Berezhnyi","Team":null,"Races":5,"Average Race Position":15.7,"Average Qual Position":13.8,"Average Points per Race":0.2,"Avg Grid to Finish Change":0.3,"Total Overtakes":18,"Avg Overtakes per Race":3.6,"Total Positions Lost":25,"Finish Rate %":60.0,"Lap Completion %":72.4,"Laps":205,"Best Finish Streak":"3","Best Points Streak":"1","Fastest Lap Count":0,"Avg Fastest Lap Position":14.2,"Best Max Speed":350,"Avg Max Speed":331.6,"Tyre Laps":205,"Tyre Compound Usage":"Hard 75% / Medium 22% / Soft 3%","Avg Pit Stops per Race":1.8,"Avg Stint Length":13.7,"Penalty Points":3,"Total Penalty Time (All)":17,"Avg Penalty Time per Race (All)":3.4,"In-Game Penalty Time (Total)":12,"In-Game Penalty Time (Avg)":2.4,"Steward Penalty Time (Total)":5,"Steward Penalty Time (Avg)":1.0,"DNF Count":2,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":75,"Medium":22,"Soft":3,"Intermediate":0,"Wet":0},"_finStreak":{"num":3,"active":false,"raw":"3"},"_ptsStreak":{"num":1,"active":false,"raw":"1"}},{"Position":32,"Driver":"Anatolii Maksimyuk","Team":null,"Races":4,"Average Race Position":16.0,"Average Qual Position":16.3,"Average Points per Race":0.2,"Avg Grid to Finish Change":0.3,"Total Overtakes":41,"Avg Overtakes per Race":10.3,"Total Positions Lost":47,"Finish Rate %":75.0,"Lap Completion %":83.4,"Laps":186,"Best Finish Streak":"3*","Best Points Streak":"1*","Fastest Lap Count":0,"Avg Fastest Lap Position":14.3,"Best Max Speed":352,"Avg Max Speed":337.0,"Tyre Laps":187,"Tyre Compound Usage":"Medium 65% / Hard 35%","Avg Pit Stops per Race":2.5,"Avg Stint Length":13.4,"Penalty Points":2,"Total Penalty Time (All)":31,"Avg Penalty Time per Race (All)":7.8,"In-Game Penalty Time (Total)":21,"In-Game Penalty Time (Avg)":5.3,"Steward Penalty Time (Total)":10,"Steward Penalty Time (Avg)":2.5,"DNF Count":1,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":35,"Medium":65,"Soft":0,"Intermediate":0,"Wet":0},"_finStreak":{"num":3,"active":true,"raw":"3*"},"_ptsStreak":{"num":1,"active":true,"raw":"1*"}},{"Position":33,"Driver":"Glib Bratus","Team":null,"Races":2,"Average Race Position":null,"Average Qual Position":17.5,"Average Points per Race":0.5,"Avg Grid to Finish Change":0.0,"Total Overtakes":5,"Avg Overtakes per Race":0.0,"Total Positions Lost":10,"Finish Rate %":50.0,"Lap Completion %":47.1,"Laps":56,"Best Finish Streak":"1","Best Points Streak":"1","Fastest Lap Count":0,"Avg Fastest Lap Position":17.0,"Best Max Speed":320,"Avg Max Speed":310.0,"Tyre Laps":57,"Tyre Compound Usage":"Intermediate 49% / Medium 19% / Hard 19% / Soft 12%","Avg Pit Stops per Race":0.0,"Avg Stint Length":9.5,"Penalty Points":null,"Total Penalty Time (All)":36,"Avg Penalty Time per Race (All)":18.0,"In-Game Penalty Time (Total)":36,"In-Game Penalty Time (Avg)":18.0,"Steward Penalty Time (Total)":0,"Steward Penalty Time (Avg)":0.0,"DNF Count":1,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":19,"Medium":19,"Soft":12,"Intermediate":49,"Wet":0},"_finStreak":{"num":1,"active":false,"raw":"1"},"_ptsStreak":{"num":1,"active":false,"raw":"1"}},{"Position":34,"Driver":"Bohdan Lychak","Team":null,"Races":4,"Average Race Position":null,"Average Qual Position":14.5,"Average Points per Race":0.2,"Avg Grid to Finish Change":0.0,"Total Overtakes":7,"Avg Overtakes per Race":3.5,"Total Positions Lost":16,"Finish Rate %":25.0,"Lap Completion %":52.7,"Laps":129,"Best Finish Streak":"1","Best Points Streak":"1","Fastest Lap Count":0,"Avg Fastest Lap Position":14.3,"Best Max Speed":336,"Avg Max Speed":312.5,"Tyre Laps":130,"Tyre Compound Usage":"Medium 65% / Hard 35% / Soft 1%","Avg Pit Stops per Race":2.0,"Avg Stint Length":10.0,"Penalty Points":1,"Total Penalty Time (All)":14,"Avg Penalty Time per Race (All)":3.5,"In-Game Penalty Time (Total)":9,"In-Game Penalty Time (Avg)":2.3,"Steward Penalty Time (Total)":5,"Steward Penalty Time (Avg)":1.3,"DNF Count":3,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":35,"Medium":65,"Soft":1,"Intermediate":0,"Wet":0},"_finStreak":{"num":1,"active":false,"raw":"1"},"_ptsStreak":{"num":1,"active":false,"raw":"1"}},{"Position":35,"Driver":"Mykhailo Monastyrskyi","Team":null,"Races":1,"Average Race Position":null,"Average Qual Position":null,"Average Points per Race":1.0,"Avg Grid to Finish Change":0.0,"Total Overtakes":19,"Avg Overtakes per Race":0.0,"Total Positions Lost":27,"Finish Rate %":100.0,"Lap Completion %":100.0,"Laps":44,"Best Finish Streak":"1*","Best Points Streak":"1*","Fastest Lap Count":0,"Avg Fastest Lap Position":18.0,"Best Max Speed":346,"Avg Max Speed":346.0,"Tyre Laps":44,"Tyre Compound Usage":"Medium 59% / Hard 41%","Avg Pit Stops per Race":0.0,"Avg Stint Length":14.7,"Penalty Points":null,"Total Penalty Time (All)":3,"Avg Penalty Time per Race (All)":3.0,"In-Game Penalty Time (Total)":3,"In-Game Penalty Time (Avg)":3.0,"Steward Penalty Time (Total)":0,"Steward Penalty Time (Avg)":0.0,"DNF Count":null,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":41,"Medium":59,"Soft":0,"Intermediate":0,"Wet":0},"_finStreak":{"num":1,"active":true,"raw":"1*"},"_ptsStreak":{"num":1,"active":true,"raw":"1*"}},{"Position":36,"Driver":"Volodymyr Polischuk","Team":null,"Races":2,"Average Race Position":17.0,"Average Qual Position":19.5,"Average Points per Race":0.0,"Avg Grid to Finish Change":2.5,"Total Overtakes":9,"Avg Overtakes per Race":4.5,"Total Positions Lost":20,"Finish Rate %":100.0,"Lap Completion %":99.0,"Laps":100,"Best Finish Streak":"2*","Best Points Streak":"0","Fastest Lap Count":0,"Avg Fastest Lap Position":18.5,"Best Max Speed":345,"Avg Max Speed":342.0,"Tyre Laps":100,"Tyre Compound Usage":"Hard 56% / Medium 44%","Avg Pit Stops per Race":2.0,"Avg Stint Length":16.7,"Penalty Points":3,"Total Penalty Time (All)":8,"Avg Penalty Time per Race (All)":4.0,"In-Game Penalty Time (Total)":3,"In-Game Penalty Time (Avg)":1.5,"Steward Penalty Time (Total)":5,"Steward Penalty Time (Avg)":2.5,"DNF Count":null,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":56,"Medium":44,"Soft":0,"Intermediate":0,"Wet":0},"_finStreak":{"num":2,"active":true,"raw":"2*"},"_ptsStreak":{"num":0,"active":false,"raw":"0"}},{"Position":37,"Driver":"Oleh Lakh","Team":null,"Races":2,"Average Race Position":17.0,"Average Qual Position":17.0,"Average Points per Race":0.0,"Avg Grid to Finish Change":0.0,"Total Overtakes":11,"Avg Overtakes per Race":5.5,"Total Positions Lost":17,"Finish Rate %":100.0,"Lap Completion %":99.0,"Laps":101,"Best Finish Streak":"2*","Best Points Streak":"0","Fastest Lap Count":0,"Avg Fastest Lap Position":19.0,"Best Max Speed":340,"Avg Max Speed":333.0,"Tyre Laps":102,"Tyre Compound Usage":"Hard 73% / Medium 27%","Avg Pit Stops per Race":2.0,"Avg Stint Length":17.0,"Penalty Points":1,"Total Penalty Time (All)":8,"Avg Penalty Time per Race (All)":4.0,"In-Game Penalty Time (Total)":3,"In-Game Penalty Time (Avg)":1.5,"Steward Penalty Time (Total)":5,"Steward Penalty Time (Avg)":2.5,"DNF Count":null,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":73,"Medium":27,"Soft":0,"Intermediate":0,"Wet":0},"_finStreak":{"num":2,"active":true,"raw":"2*"},"_ptsStreak":{"num":0,"active":false,"raw":"0"}},{"Position":38,"Driver":"Liubomyr Mashkara","Team":null,"Races":4,"Average Race Position":null,"Average Qual Position":13.8,"Average Points per Race":0.0,"Avg Grid to Finish Change":0.0,"Total Overtakes":39,"Avg Overtakes per Race":13.0,"Total Positions Lost":50,"Finish Rate %":25.0,"Lap Completion %":45.6,"Laps":109,"Best Finish Streak":"1","Best Points Streak":"0","Fastest Lap Count":0,"Avg Fastest Lap Position":16.3,"Best Max Speed":350,"Avg Max Speed":322.0,"Tyre Laps":131,"Tyre Compound Usage":"Hard 53% / Medium 47%","Avg Pit Stops per Race":2.0,"Avg Stint Length":11.9,"Penalty Points":null,"Total Penalty Time (All)":6,"Avg Penalty Time per Race (All)":1.5,"In-Game Penalty Time (Total)":6,"In-Game Penalty Time (Avg)":1.5,"Steward Penalty Time (Total)":0,"Steward Penalty Time (Avg)":0.0,"DNF Count":3,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":53,"Medium":47,"Soft":0,"Intermediate":0,"Wet":0},"_finStreak":{"num":1,"active":false,"raw":"1"},"_ptsStreak":{"num":0,"active":false,"raw":"0"}},{"Position":39,"Driver":"Artem Leskovych","Team":null,"Races":1,"Average Race Position":null,"Average Qual Position":null,"Average Points per Race":0.0,"Avg Grid to Finish Change":0.0,"Total Overtakes":12,"Avg Overtakes per Race":0.0,"Total Positions Lost":18,"Finish Rate %":100.0,"Lap Completion %":100.0,"Laps":44,"Best Finish Streak":"1*","Best Points Streak":"0","Fastest Lap Count":0,"Avg Fastest Lap Position":21.0,"Best Max Speed":342,"Avg Max Speed":342.0,"Tyre Laps":44,"Tyre Compound Usage":"Hard 66% / Medium 34%","Avg Pit Stops per Race":0.0,"Avg Stint Length":22.0,"Penalty Points":null,"Total Penalty Time (All)":6,"Avg Penalty Time per Race (All)":6.0,"In-Game Penalty Time (Total)":6,"In-Game Penalty Time (Avg)":6.0,"Steward Penalty Time (Total)":0,"Steward Penalty Time (Avg)":0.0,"DNF Count":null,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":66,"Medium":34,"Soft":0,"Intermediate":0,"Wet":0},"_finStreak":{"num":1,"active":true,"raw":"1*"},"_ptsStreak":{"num":0,"active":false,"raw":"0"}},{"Position":40,"Driver":"Yaroslav Pankratov","Team":null,"Races":2,"Average Race Position":null,"Average Qual Position":18.5,"Average Points per Race":0.0,"Avg Grid to Finish Change":0.0,"Total Overtakes":4,"Avg Overtakes per Race":0.0,"Total Positions Lost":8,"Finish Rate %":50.0,"Lap Completion %":73.1,"Laps":79,"Best Finish Streak":"1","Best Points Streak":"0","Fastest Lap Count":0,"Avg Fastest Lap Position":20.0,"Best Max Speed":351,"Avg Max Speed":338.0,"Tyre Laps":79,"Tyre Compound Usage":"Medium 59% / Hard 33% / Soft 8%","Avg Pit Stops per Race":2.5,"Avg Stint Length":11.3,"Penalty Points":1,"Total Penalty Time (All)":10,"Avg Penalty Time per Race (All)":5.0,"In-Game Penalty Time (Total)":0,"In-Game Penalty Time (Avg)":0.0,"Steward Penalty Time (Total)":10,"Steward Penalty Time (Avg)":5.0,"DNF Count":1,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":33,"Medium":59,"Soft":8,"Intermediate":0,"Wet":0},"_finStreak":{"num":1,"active":false,"raw":"1"},"_ptsStreak":{"num":0,"active":false,"raw":"0"}},{"Position":null,"Driver":"Stanislav Marchenko","Team":null,"Races":1,"Average Race Position":null,"Average Qual Position":null,"Average Points per Race":0.0,"Avg Grid to Finish Change":0.0,"Total Overtakes":5,"Avg Overtakes per Race":0.0,"Total Positions Lost":2,"Finish Rate %":0.0,"Lap Completion %":83.3,"Laps":65,"Best Finish Streak":"0","Best Points Streak":"0","Fastest Lap Count":0,"Avg Fastest Lap Position":15.0,"Best Max Speed":279,"Avg Max Speed":279.0,"Tyre Laps":65,"Tyre Compound Usage":"Medium 62% / Hard 38%","Avg Pit Stops per Race":0.0,"Avg Stint Length":21.7,"Penalty Points":null,"Total Penalty Time (All)":3,"Avg Penalty Time per Race (All)":3.0,"In-Game Penalty Time (Total)":3,"In-Game Penalty Time (Avg)":3.0,"Steward Penalty Time (Total)":0,"Steward Penalty Time (Avg)":0.0,"DNF Count":1,"Lead Laps":null,"Lead Distance (km)":null,"Rounds Leading Championship":null,"_tyres":{"Hard":38,"Medium":62,"Soft":0,"Intermediate":0,"Wet":0},"_finStreak":{"num":0,"active":false,"raw":"0"},"_ptsStreak":{"num":0,"active":false,"raw":"0"}}];
+const META = {"maxRaces": 14, "totalDrivers": 41, "totalStarts": 280, "totalDNFs": 43, "totalOvertakes": 2054, "totalPenTime": 1037, "totalLeadLaps": 817, "totalLeadDist": 4052.9, "teamsCount": 9};
+
+const TEAM_COLORS = {
+  "Haas": "#e6002b",
+  "McLaren": "#ff8000",
+  "Red Bull": "#3671c6",
+  "Racing Bulls": "#6692ff",
+  "Alpine": "#0093cc",
+  "Aston Martin": "#229971",
+  "Ferrari": "#e80020",
+  "Williams": "#64c4ff",
+  "Audi": "#f50537",
+  "Cadillac": "#c9a227",
+  "Mercedes": "#27f4d2"
+};
+
+const TYRE_ORDER = ["Hard", "Medium", "Soft", "Intermediate", "Wet"];
+const TYRE_COLORS = {
+  Hard: "#e5e7eb",
+  Medium: "#f5c518",
+  Soft: "#ef4444",
+  Intermediate: "#22c55e",
+  Wet: "#3b82f6"
+};
+
+const CATEGORIES = [
+  { id: "results", color: "#ef4444", uk: "Результати", en: "Results" },
+  { id: "battle",  color: "#f59e0b", uk: "Позиції та боротьба", en: "Grid & Overtakes" },
+  { id: "reliab",  color: "#22d3ee", uk: "Надійність і серії", en: "Reliability & Streaks" },
+  { id: "pace",    color: "#a78bfa", uk: "Темп і швидкість", en: "Pace & Speed" },
+  { id: "strat",   color: "#facc15", uk: "Стратегія та шини", en: "Strategy & Tyres" },
+  { id: "pen",     color: "#ef5350", uk: "Штрафи", en: "Penalties" },
+  { id: "lead",    color: "#4ade80", uk: "Лідирування", en: "Leading" }
+];
+
+// All 30 CSV metric columns
+const METRICS = [
+  // Results (4)
+  { key: "Average Points per Race", cat: "results", type: "num", dir: "high", dec: 1, unit: "",
+    uk: "Сер. очки / гонку", en: "Average Points per Race",
+    desc_uk: "Середня кількість набраних очок за один старт. Головний орієнтир темпу та результативності.",
+    desc_en: "Average championship points scored per race start." },
+  { key: "Average Race Position", cat: "results", type: "num", dir: "low", dec: 1, unit: "", prefix: "P",
+    uk: "Сер. фініш", en: "Average Race Position",
+    desc_uk: "Середня позиція на фініші гонок.",
+    desc_en: "Average finishing position across classified races." },
+  { key: "Average Qual Position", cat: "results", type: "num", dir: "low", dec: 1, unit: "", prefix: "P",
+    uk: "Сер. кваліфікація", en: "Average Qual Position",
+    desc_uk: "Середня позиція у кваліфікації (менше — ближче до поула).",
+    desc_en: "Average qualifying position (lower is closer to pole)." },
+  { key: "Races", cat: "results", type: "int", dir: "neutral", dec: 0, unit: "",
+    uk: "Гонки", en: "Races",
+    desc_uk: "Кількість проведених етапів у сезоні (з 14).",
+    desc_en: "Total race starts in the season (out of 14)." },
+
+  // Battle (4)
+  { key: "Avg Grid to Finish Change", cat: "battle", type: "signed", dir: "high", dec: 1, unit: "",
+    uk: "Старт → фініш", en: "Avg Grid to Finish Change",
+    desc_uk: "Середня зміна позиції від стартової решітки до фінішу (+ відіграно, − втрачено).",
+    desc_en: "Average positions gained (+) or lost (−) from starting grid to finish." },
+  { key: "Total Overtakes", cat: "battle", type: "int", dir: "high", dec: 0, unit: "",
+    uk: "Обгони (всього)", en: "Total Overtakes",
+    desc_uk: "Сумарна кількість обгонів за сезон.",
+    desc_en: "Total number of overtakes completed over the season." },
+  { key: "Avg Overtakes per Race", cat: "battle", type: "num", dir: "high", dec: 1, unit: "",
+    uk: "Обгони / гонку", en: "Avg Overtakes per Race",
+    desc_uk: "Середня кількість обгонів за гонку згідно з вихідним CSV.",
+    desc_en: "Average overtakes per race as reported in source CSV." },
+  { key: "Total Positions Lost", cat: "battle", type: "int", dir: "low", dec: 0, unit: "",
+    uk: "Втрачено позицій", en: "Total Positions Lost",
+    desc_uk: "Сумарна кількість позицій, втрачених під час гонок (менше — краще).",
+    desc_en: "Total positions lost during races (lower is better)." },
+
+  // Reliability & Streaks (5)
+  { key: "Finish Rate %", subKey: "Races", cat: "reliab", type: "pct", dir: "high", dec: 1, unit: "%",
+    uk: "% фінішів", en: "Finish Rate %",
+    desc_uk: "Частка стартів, завершених фінішем без сходу (DNF). Праворуч — фініші / проїхані гонки; за однакового відсотка вище той, у кого гонок більше.",
+    desc_en: "Percentage of race starts finished without a DNF. Finishes / races driven are shown on the right; on equal percentages, more races ranks first." },
+  { key: "Lap Completion %", subKey: "Laps", cat: "reliab", type: "pct", dir: "high", dec: 1, unit: "%",
+    uk: "% кіл", en: "Lap Completion %",
+    desc_uk: "Відсоток пройденої дистанції (кіл) від загальної кількості. Праворуч — кількість проїханих кіл; за однакового відсотка вище той, у кого їх більше.",
+    desc_en: "Percentage of total race laps completed. Laps driven are shown on the right; on equal percentages, more laps ranks first." },
+  { key: "DNF Count", cat: "reliab", type: "int", dir: "low", dec: 0, unit: "",
+    uk: "Сходи (DNF)", en: "DNF Count",
+    desc_uk: "Кількість зафіксованих сходів. Порожні клітинки в CSV означають 0 сходів.",
+    desc_en: "Number of Did Not Finish (DNF) records. Blank cells indicate zero." },
+  { key: "Best Finish Streak", cat: "reliab", type: "streak", dir: "high", dec: 0, unit: "", streakField: "_finStreak",
+    uk: "Серія фінішів", en: "Best Finish Streak",
+    desc_uk: "Найкраща поспіль серія фінішів. Символ «*» позначає активну серію.",
+    desc_en: "Longest consecutive race finishes streak (* = active streak)." },
+  { key: "Best Points Streak", cat: "reliab", type: "streak", dir: "high", dec: 0, unit: "", streakField: "_ptsStreak",
+    uk: "Серія очок", en: "Best Points Streak",
+    desc_uk: "Найкраща поспіль серія гонок в очках. Символ «*» позначає активну серію.",
+    desc_en: "Longest consecutive points-scoring streak (* = active streak)." },
+
+  // Pace & Speed (4)
+  { key: "Fastest Lap Count", cat: "pace", type: "int", dir: "high", dec: 0, unit: "",
+    uk: "Найкращі кола", en: "Fastest Lap Count",
+    desc_uk: "Кількість гонок із найкращим колом (разом — 14 із 14 етапів).",
+    desc_en: "Total fastest laps set in races (14 total across 14 rounds)." },
+  { key: "Avg Fastest Lap Position", cat: "pace", type: "num", dir: "low", dec: 1, unit: "", prefix: "P",
+    uk: "Сер. поз. НК", en: "Avg Fastest Lap Position",
+    desc_uk: "Середнє місце пілота у рейтингу найкращих кіл етапу (менше — швидше).",
+    desc_en: "Average rank in fastest-lap pace across races (lower is faster)." },
+  { key: "Best Max Speed", cat: "pace", type: "int", dir: "high", dec: 0, unit_en: " km/h", unit_uk: " км/год",
+    uk: "Макс. швидкість", en: "Best Max Speed",
+    desc_uk: "Найвища зафіксована максимальна швидкість за сезон.",
+    desc_en: "Highest top speed recorded in the season." },
+  { key: "Avg Max Speed", cat: "pace", type: "num", dir: "high", dec: 1, unit_en: " km/h", unit_uk: " км/год",
+    uk: "Сер. макс. швидкість", en: "Avg Max Speed",
+    desc_uk: "Середня максимальна швидкість за проведеними етапами.",
+    desc_en: "Average top speed across participated rounds." },
+
+  // Strategy & Tyres (3)
+  { key: "Tyre Compound Usage", cat: "strat", type: "tyre", dir: "neutral", dec: 0, unit: "%",
+    uk: "Шини (склади)", en: "Tyre Compound Usage",
+    desc_uk: "Розподіл використаних комплектів: Hard, Medium, Soft, Intermediate, Wet. Число праворуч — кола, проїхані в стінтах; за ним іде сортування (більше — вище). Можна сортувати за окремим складом.",
+    desc_en: "Share of tyre compounds used across the season. The number on the right is laps driven in stints, which sets the order (more is higher). Use compound chips to sort." },
+  { key: "Avg Pit Stops per Race", cat: "strat", type: "num", dir: "neutral", dec: 1, unit: "",
+    uk: "Піт-стопи / гонку", en: "Avg Pit Stops per Race",
+    desc_uk: "Середня кількість піт-стопів за гонку.",
+    desc_en: "Average number of pit stops per race." },
+  { key: "Avg Stint Length", cat: "strat", type: "num", dir: "high", dec: 1, unit_en: " laps", unit_uk: " к.",
+    uk: "Довжина стінту", en: "Avg Stint Length",
+    desc_uk: "Середня довжина одного відрізка на комплекті шин (у колах).",
+    desc_en: "Average stint length in laps — reflects tyre management." },
+
+  // Penalties (7)
+  { key: "Penalty Points", cat: "pen", type: "int", dir: "low", dec: 0, unit: "",
+    uk: "Штрафні бали", en: "Penalty Points",
+    desc_uk: "Сума штрафних балів (менше — чистіше). Порожні клітинки означають 0 балів.",
+    desc_en: "Total steward penalty points (lower is cleaner)." },
+  { key: "Total Penalty Time (All)", cat: "pen", type: "int", dir: "low", dec: 0, unit_en: " s", unit_uk: " с",
+    uk: "Штрафи (всього)", en: "Total Penalty Time (All)",
+    desc_uk: "Сума всіх часових штрафів: ігрові + стюардські (у секундах).",
+    desc_en: "Combined in-game and steward penalty time in seconds." },
+  { key: "Avg Penalty Time per Race (All)", cat: "pen", type: "num", dir: "low", dec: 1, unit_en: " s", unit_uk: " с",
+    uk: "Штрафи / гонку", en: "Avg Penalty Time per Race (All)",
+    desc_uk: "Середній сумарний штраф за одну гонку (у секундах).",
+    desc_en: "Average combined penalty time per race in seconds." },
+  { key: "In-Game Penalty Time (Total)", cat: "pen", type: "int", dir: "low", dec: 0, unit_en: " s", unit_uk: " с",
+    uk: "Ігрові (всього)", en: "In-Game Penalty Time (Total)",
+    desc_uk: "Сума штрафів від гри (зрізки, перевищення тощо).",
+    desc_en: "Total automated in-game penalty seconds." },
+  { key: "In-Game Penalty Time (Avg)", cat: "pen", type: "num", dir: "low", dec: 1, unit_en: " s", unit_uk: " с",
+    uk: "Ігрові / гонку", en: "In-Game Penalty Time (Avg)",
+    desc_uk: "Середня кількість секунд ігрових штрафів за гонку.",
+    desc_en: "Average in-game penalty seconds per race." },
+  { key: "Steward Penalty Time (Total)", cat: "pen", type: "int", dir: "low", dec: 0, unit_en: " s", unit_uk: " с",
+    uk: "Стюарди (всього)", en: "Steward Penalty Time (Total)",
+    desc_uk: "Сума штрафних секунд за рішеннями стюардів ліги.",
+    desc_en: "Total post-race steward penalty seconds." },
+  { key: "Steward Penalty Time (Avg)", cat: "pen", type: "num", dir: "low", dec: 1, unit_en: " s", unit_uk: " с",
+    uk: "Стюарди / гонку", en: "Steward Penalty Time (Avg)",
+    desc_uk: "Середня кількість секунд штрафів від стюардів за гонку.",
+    desc_en: "Average steward penalty seconds per race." },
+
+  // Leading (3)
+  { key: "Lead Laps", cat: "lead", type: "int", dir: "high", dec: 0, unit_en: " laps", unit_uk: " к.",
+    uk: "Кола лідирування", en: "Lead Laps",
+    desc_uk: "Кількість кіл, проведених на 1-му місці в гонках.",
+    desc_en: "Total race laps led in P1." },
+  { key: "Lead Distance (km)", cat: "lead", type: "num", dir: "high", dec: 1, unit_en: " km", unit_uk: " км",
+    uk: "Дист. лідер. (км)", en: "Lead Distance (km)",
+    desc_uk: "Сумарна дистанція лідирування у кілометрах.",
+    desc_en: "Total race distance led in kilometers." },
+  { key: "Rounds Leading Championship", cat: "lead", type: "int", dir: "high", dec: 0, unit_en: " rds", unit_uk: " ет.",
+    uk: "Етапи лідером", en: "Rounds Leading Championship",
+    desc_uk: "Скільки етапів пілот очолював особистий залік (сума = 14).",
+    desc_en: "Number of rounds leading the drivers' championship (sum = 14)." }
+];
+
+const METRIC_MAP = Object.fromEntries(METRICS.map(m => [m.key, m]));
+const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+const I18N = {
+  uk: {
+    doc_title: "F1UA Masters — Статистика сезону",
+    clear_btn: "Очистити",
+    title: "Статистика сезону — Masters",
+    subtitle: `${META.totalDrivers} пілотів · ${META.maxRaces} етапів · ${METRICS.length} метрик · ${META.teamsCount} команд`,
+    tab_metric: "Рейтинг за метрикою",
+    tab_table: "Таблиця (всі метрики)",
+    tab_h2h: "Порівняння H2H",
+    search_ph: "Пошук пілота або команди...",
+    all_teams: "Усі команди",
+    no_team: "Без команди",
+    flt_all: "Усі",
+    flt_team: "З командою",
+    btn_reset: "Скинути",
+    btn_export: "Експорт CSV",
+    metrics_panel_lbl: "Метрики сезону",
+    hint_metric: "Натисніть будь-яку кнопку, щоб перемкнути рейтинг та графіки",
+    hint_table: "Натисніть кнопку, щоб перейти до стовпця, підсвітити й відсортувати",
+    hint_h2h: "Кнопки метрик активні в режимах «Рейтинг» і «Таблиця»",
+    mob_all_btn: "Усі 30 кнопок",
+    order_best: "Кращі зверху",
+    order_worst: "Гірші зверху",
+    hide_null: "Ховати порожні",
+    dir_high: "↑ Більше — краще",
+    dir_low: "↓ Менше — краще",
+    dir_neutral: "↔ Нейтральна",
+    kpi_leader: "Лідер",
+    kpi_avg: "Середнє",
+    kpi_median: "Медіана",
+    kpi_range: "Мін / Макс",
+    kpi_count: "З даними",
+    heatmap: "Теплокарта",
+    sort_pos: "Сорт: Поз.",
+    swap: "Поміняти",
+    compare_driver: "Порівняти в H2H",
+    pos_col: "Поз.",
+    driver_col: "Пілот",
+    team_col: "Команда",
+    races_short: "г.",
+    tyre_all: "Усі (стек)",
+    laps_short: "кіл",
+    avg_line: "Біла лінія = середнє",
+    no_data: "Немає пілотів за обраними фільтрами",
+    modal_hint: "Натисніть на будь-яку метрику, щоб відкрити її загальний рейтинг",
+    rank_of: "з",
+    pen_split: "Розподіл штрафів (Ігрові / Стюарди)",
+    ingame: "Ігрові",
+    steward: "Стюарди",
+    tyre_usage: "Використання шин",
+    active_streak: "Активна серія (*)",
+    tied: "нічия",
+    cmp_metrics: "порівнюваних метрик",
+    notes_sum: "Про дані та примітки (season_statistics_masters.csv — тир Masters)",
+    notes: [
+      "У файлі 41 пілот та 35 стовпців: 3 ідентифікатори (Position, Driver, Team), 30 метрик з окремими кнопками, Tyre Laps (кола в стінтах, на вкладці шин) та Laps (проїхані кола, на вкладці «% кіл»).",
+      "Пройдено 14 етапів (280 стартів, 43 сходи, 2 054 обгони, 1 037 с штрафів). Команди закріплені за 17 пілотами, ще 24 — без команди/резерв.",
+      "Зірочка «*» у серіях фінішів та очок позначає активну серію. Порожні клітинки збережені як «—» (не підміняються нулями під час розрахунку середніх).",
+      "Значення вихідного CSV збережено без спотворень: максимальний Lap Completion % становить 100.0%; у 7 пілотів стоять 0.0 для середніх обгонів (за ненульового підсумку) та у 6 — для піт-стопів; у 9 пілотів сума % шин дорівнює 99% або 101% через округлення; у Stanislav Marchenko (1 старт, 0% фінішів) відсутня позиція в таблиці."
+    ]
+  },
+  en: {
+    doc_title: "F1UA Masters — Season Statistics",
+    clear_btn: "Clear",
+    title: "Season Statistics — Masters",
+    subtitle: `${META.totalDrivers} drivers · ${META.maxRaces} rounds · ${METRICS.length} metrics · ${META.teamsCount} teams`,
+    tab_metric: "Metric Ranking",
+    tab_table: "Full Table (30)",
+    tab_h2h: "Head-to-Head",
+    search_ph: "Search driver or team...",
+    all_teams: "All teams",
+    no_team: "No team",
+    flt_all: "All",
+    flt_team: "With team",
+    btn_reset: "Reset",
+    btn_export: "Export CSV",
+    metrics_panel_lbl: "Season Metrics",
+    hint_metric: "Click any button to switch the ranking and bar chart",
+    hint_table: "Click a button to jump to, highlight, and sort that column",
+    hint_h2h: "Metric buttons operate in Ranking and Table views",
+    mob_all_btn: "All 30 buttons",
+    order_best: "Best first",
+    order_worst: "Worst first",
+    hide_null: "Hide empty",
+    dir_high: "↑ Higher is better",
+    dir_low: "↓ Lower is better",
+    dir_neutral: "↔ Neutral",
+    kpi_leader: "Leader",
+    kpi_avg: "Average",
+    kpi_median: "Median",
+    kpi_range: "Min / Max",
+    kpi_count: "With data",
+    heatmap: "Heatmap",
+    sort_pos: "Sort: Pos",
+    swap: "Swap",
+    compare_driver: "Compare in H2H",
+    pos_col: "Pos",
+    driver_col: "Driver",
+    team_col: "Team",
+    races_short: "r.",
+    tyre_all: "All (stacked)",
+    laps_short: "laps",
+    avg_line: "White line = average",
+    no_data: "No drivers match current filters",
+    modal_hint: "Click any metric card to open its full grid ranking",
+    rank_of: "of",
+    pen_split: "Penalty Split (In-Game / Steward)",
+    ingame: "In-Game",
+    steward: "Steward",
+    tyre_usage: "Tyre Compound Usage",
+    active_streak: "Active streak (*)",
+    tied: "tie",
+    cmp_metrics: "comparable metrics",
+    notes_sum: "Data notes (season_statistics_masters.csv — Masters tier)",
+    notes: [
+      "Dataset contains 41 drivers × 35 columns: 3 identifiers (Position, Driver, Team), 30 metrics with their own buttons, Tyre Laps (laps driven in stints, tyre view) and Laps (laps completed, Lap Completion view).",
+      "14 rounds completed (280 driver starts, 43 DNFs, 2,054 overtakes, 1,037 s total penalty time). 17 drivers assigned to teams, 24 unassigned/reserve.",
+      "Asterisk '*' in streaks denotes an active streak. Blank cells are preserved as '—' rather than imputed as zero in averages.",
+      "Raw CSV values are preserved verbatim: max Lap Completion % is 100.0%; 7 entries show 0.0 for avg overtakes (with non-zero totals) and 6 show 0.0 for avg pit stops; 9 drivers' tyre % sum to 99% or 101% due to rounding; Stanislav Marchenko (1 start, 0% finish rate) has no standings position."
+    ]
+  }
+};
+
+// State
+const state = {
+  lang: "uk",
+  tab: "metric",
+  activeMetric: "Average Points per Race",
+  sortBest: true,
+  hideNull: false,
+  tyreSort: "ALL", // ALL | Hard | Medium | Soft | Intermediate | Wet
+  search: "",
+  teamFilter: "ALL",
+  minRaces: 0,
+  teamOnly: false,
+  heatmap: true,
+  tableSortCol: "Position",
+  tableSortAsc: true,
+  visibleGroups: new Set(CATEGORIES.map(c => c.id)),
+  flashCol: null,
+  h2hA: "Stanislav Marchenko",
+  h2hB: "Glib Bratus",
+  mobileGridOpen: false,
+  modalDriver: null
+};
+
+// Helpers
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+const t = k => I18N[state.lang][k] ?? k;
+const mLabel = m => m[state.lang] || m.en;
+const mDesc = m => m["desc_" + state.lang] || m.desc_en;
+const mUnit = m => state.lang === "en" ? (m.unit_en || m.unit || "") : (m.unit_uk || m.unit || "");
+const cLabel = c => c[state.lang] || c.en;
+
+const hasTyres = d => TYRE_ORDER.some(c => (d._tyres?.[c] || 0) > 0);
+
+function getNumericVal(driver, metric) {
+  if (metric.type === "streak") return driver[metric.streakField]?.num ?? null;
+  if (metric.type === "tyre") {
+    if (!hasTyres(driver)) return null;
+    if (state.tyreSort === "ALL") return driver["Tyre Laps"] ?? null;
+    return driver._tyres?.[state.tyreSort] ?? 0;
+  }
+  const v = driver[metric.key];
+  return (v === null || v === undefined || Number.isNaN(v)) ? null : Number(v);
+}
+
+function formatVal(driver, metric) {
+  if (metric.type === "streak") {
+    const st = driver[metric.streakField];
+    if (!st || st.raw === "") return "—";
+    return st.active ? `${st.num}*` : `${st.num}`;
+  }
+  if (metric.type === "tyre") {
+    if (!hasTyres(driver)) return "—";
+    if (state.tyreSort !== "ALL") return `${driver._tyres[state.tyreSort]}%`;
+    const parts = TYRE_ORDER.filter(c => driver._tyres[c] > 0).map(c => `${c[0]}:${driver._tyres[c]}%`);
+    return `${parts.join(" ")} · ${driver["Tyre Laps"] ?? "—"} ${t("laps_short")}`;
+  }
+  const v = driver[metric.key];
+  if (v === null || v === undefined) return "—";
+  const prefix = metric.prefix || "";
+  if (metric.type === "signed") {
+    const sign = v > 0 ? "+" : "";
+    return `${sign}${v.toFixed(metric.dec)}`;
+  }
+  if (metric.type === "int") return `${prefix}${Math.round(v)}${mUnit(metric)}`;
+  if (metric.type === "pct") return `${v.toFixed(metric.dec)}%`;
+  return `${prefix}${v.toFixed(metric.dec)}${mUnit(metric)}`;
+}
+
+function formatScalar(val, metric) {
+  if (val === null || val === undefined || Number.isNaN(val)) return "—";
+  const prefix = metric.prefix || "";
+  if (metric.type === "signed") return `${val > 0 ? "+" : ""}${val.toFixed(metric.dec)}`;
+  if (metric.type === "pct") return `${val.toFixed(metric.dec)}%`;
+  if (metric.type === "tyre") return `${val.toFixed(1)}%`;
+  const dec = metric.type === "int" ? (Number.isInteger(val) ? 0 : 1) : metric.dec;
+  return `${prefix}${val.toFixed(dec)}${mUnit(metric)}`;
+}
+
+function calcStats(values) {
+  const nums = values.filter(v => v !== null && v !== undefined && !Number.isNaN(v)).sort((a, b) => a - b);
+  if (!nums.length) return { count: 0, mean: null, median: null, min: null, max: null };
+  const sum = nums.reduce((a, b) => a + b, 0);
+  const mid = Math.floor(nums.length / 2);
+  const median = nums.length % 2 ? nums[mid] : (nums[mid - 1] + nums[mid]) / 2;
+  return { count: nums.length, mean: sum / nums.length, median, min: nums[0], max: nums[nums.length - 1] };
+}
+
+const subText = (d, m) => {
+  if (!m.subKey || d[m.subKey] == null) return "";
+  if (m.subKey === "Races") return d.Races ? `${d.Races - (d["DNF Count"] ?? 0)}/${d.Races} ${t("races_short")}` : "";
+  return `${d[m.subKey]} ${t("laps_short")}`;
+};
+const withSub = (d, m) => [formatVal(d, m), subText(d, m)].filter(Boolean).join(" · ");
+const subDiff = (a, b, m) => m.subKey ? (b[m.subKey] ?? -1) - (a[m.subKey] ?? -1) : 0;
+
+function getFilteredDrivers() {
+  const q = state.search.trim().toLowerCase();
+  return DRIVERS.filter(d => {
+    if (state.minRaces > 0 && d.Races < state.minRaces) return false;
+    if (state.teamOnly && !d.Team) return false;
+    if (state.teamFilter === "NONE" && d.Team) return false;
+    if (state.teamFilter !== "ALL" && state.teamFilter !== "NONE" && d.Team !== state.teamFilter) return false;
+    if (q) {
+      const hay = `${d.Driver} ${d.Team || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function teamDotHtml(team) {
+  const col = team ? (TEAM_COLORS[team] || "#888") : "#5a6d85";
+  return `<span class="team-dot" style="background:${col};"></span>`;
+}
+
+// Compute global rank map per metric (always over ALL 38 drivers for profile modal)
+function computeRank(driver, metric) {
+  const val = getNumericVal(driver, metric);
+  if (val === null) return null;
+  const valid = DRIVERS.map(d => getNumericVal(d, metric)).filter(v => v !== null);
+  const better = valid.filter(v => metric.dir === "low" ? v < val : v > val).length;
+  return { rank: better + 1, total: valid.length };
+}
+
+function percentileColor(val, min, max, dir) {
+  if (val === null || min === max) return "";
+  let p = (val - min) / (max - min);
+  if (dir === "low") p = 1 - p;
+  if (dir === "neutral") return `rgba(239, 68, 68, ${(0.05 + p * 0.24).toFixed(2)})`;
+  if (p >= 0.5) {
+    const a = ((p - 0.5) * 2) * 0.26 + 0.04;
+    return `rgba(34, 197, 94, ${a.toFixed(2)})`;
+  } else {
+    const a = ((0.5 - p) * 2) * 0.22 + 0.02;
+    return `rgba(239, 83, 80, ${a.toFixed(2)})`;
+  }
+}
+
+// Rendering
+function renderI18nChrome() {
+  document.documentElement.lang = state.lang;
+  document.title = t("doc_title");
+  document.getElementById("clearSearchBtn").title = t("clear_btn");
+  document.getElementById("pageTitle").textContent = t("title");
+  document.getElementById("pageSubtitle").textContent = t("subtitle");
+  document.getElementById("searchInput").placeholder = t("search_ph");
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (I18N[state.lang][k]) el.textContent = t(k);
+  });
+  document.querySelectorAll(".lang-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.lang === state.lang);
+  });
+
+  // Hints
+  const hint = state.tab === "metric" ? t("hint_metric") : state.tab === "table" ? t("hint_table") : t("hint_h2h");
+  document.getElementById("metricsHint").textContent = hint;
+
+  // Team dropdown
+  const sel = document.getElementById("teamFilter");
+  const cur = state.teamFilter;
+  const teams = [...new Set(DRIVERS.map(d => d.Team).filter(Boolean))].sort();
+  sel.innerHTML = `<option value="ALL">${esc(t("all_teams"))}</option>`
+    + teams.map(tm => `<option value="${esc(tm)}">${esc(tm)}</option>`).join("")
+    + `<option value="NONE">${esc(t("no_team"))}</option>`;
+  sel.value = cur;
+
+  // Notes
+  document.getElementById("notesSummary").textContent = t("notes_sum");
+  document.getElementById("notesList").innerHTML = t("notes").map(n => `<li>${esc(n)}</li>`).join("");
+}
+
+function renderMetricButtons() {
+  const container = document.getElementById("metricGroupsContainer");
+  const strip = document.getElementById("mobileMetricStrip");
+
+  const activeMetricObj = METRIC_MAP[state.activeMetric];
+  document.getElementById("mobileActiveMetricName").textContent = mLabel(activeMetricObj);
+  document.getElementById("mobileExpandChevron").textContent = state.mobileGridOpen ? "▴" : "▾";
+  container.classList.toggle("expanded", state.mobileGridOpen);
+
+  let html = "";
+  let stripHtml = "";
+  for (const cat of CATEGORIES) {
+    const catMetrics = METRICS.filter(m => m.cat === cat.id);
+    html += `<div class="metric-group-row">
+      <div class="metric-group-label"><span class="cat-dot" style="background:${cat.color};"></span>${esc(cLabel(cat))}</div>
+      <div class="metric-btn-wrap">`;
+    for (const m of catMetrics) {
+      const isAct = state.activeMetric === m.key;
+      const dirSym = m.type === "tyre" ? "◐" : (m.dir === "high" ? "↑" : m.dir === "low" ? "↓" : "↔");
+      const btnHtml = `<button type="button" class="metric-btn${isAct ? " active" : ""}" data-metric="${esc(m.key)}" title="${esc(m.key)} — ${esc(mDesc(m))}">
+        <span class="m-dot" style="background:${cat.color};"></span>
+        <span>${esc(mLabel(m))}</span>
+        <span class="dir">${dirSym}</span>
+      </button>`;
+      html += btnHtml;
+      stripHtml += btnHtml;
+    }
+    html += `</div></div>`;
+  }
+  container.innerHTML = html;
+  strip.innerHTML = stripHtml;
+
+  // Bind clicks on all metric buttons (desktop grid + mobile strip)
+  document.querySelectorAll(".metric-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.metric;
+      onMetricButtonClick(key);
+    });
+  });
+
+  // Scroll active chip into view on mobile strip
+  const actStrip = strip.querySelector(".metric-btn.active");
+  if (actStrip) actStrip.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+}
+
+function onMetricButtonClick(key) {
+  if (state.tab === "table") {
+    // Jump to column, flash highlight, and sort!
+    if (state.tableSortCol === key) {
+      state.tableSortAsc = !state.tableSortAsc;
+    } else {
+      state.tableSortCol = key;
+      const m = METRIC_MAP[key];
+      state.tableSortAsc = m.dir === "low";
+    }
+    state.activeMetric = key;
+    // Ensure its category group is visible
+    const catId = METRIC_MAP[key].cat;
+    if (!state.visibleGroups.has(catId)) state.visibleGroups.add(catId);
+    state.flashCol = key;
+    renderMetricButtons();
+    renderTableView();
+    requestAnimationFrame(() => {
+      const th = document.querySelector(`th[data-col="${CSS.escape(key)}"]`);
+      const wrap = document.getElementById("tableScrollWrap");
+      if (th && wrap) {
+        const leftStickyW = window.innerWidth <= 760 ? 186 : 226;
+        wrap.scrollTo({ left: Math.max(0, th.offsetLeft - leftStickyW - 20), behavior: "smooth" });
+      }
+    });
+    return;
+  }
+
+  // In Metric view (or H2H -> switch to metric view)
+  if (state.tab === "h2h") {
+    switchTab("metric");
+  }
+  state.activeMetric = key;
+  state.mobileGridOpen = false;
+  renderMetricButtons();
+  renderMetricView();
+}
+
+function renderMetricView() {
+  const m = METRIC_MAP[state.activeMetric];
+  const cat = CAT_MAP[m.cat];
+  const filtered = getFilteredDrivers();
+
+  document.getElementById("heroCategory").textContent = cLabel(cat);
+  document.getElementById("heroOrigCol").textContent = m.key;
+  document.getElementById("heroTitle").textContent = mLabel(m);
+  document.getElementById("heroDesc").textContent = mDesc(m);
+
+  const dirBadge = document.getElementById("heroDirBadge");
+  dirBadge.className = "hero-dir-badge " + (m.dir === "high" ? "up" : m.dir === "low" ? "down" : "");
+  dirBadge.textContent = m.dir === "high" ? t("dir_high") : m.dir === "low" ? t("dir_low") : t("dir_neutral");
+
+  document.getElementById("sortBestBtn").classList.toggle("active", state.sortBest);
+  document.getElementById("sortWorstBtn").classList.toggle("active", !state.sortBest);
+  document.getElementById("toggleNullBtn").classList.toggle("active", state.hideNull);
+
+  // Tyre sub-toolbar
+  const tyreBar = document.getElementById("tyreSubBar");
+  if (m.type === "tyre") {
+    tyreBar.innerHTML = `<div class="tyre-bar-controls">
+      <div class="pill-group">
+        <button class="tyre-chip${state.tyreSort === "ALL" ? " active" : ""}" data-tyre="ALL">${esc(t("tyre_all"))}</button>
+        ${TYRE_ORDER.map(c => `<button class="tyre-chip${state.tyreSort === c ? " active" : ""}" data-tyre="${c}"><span class="tyre-dot" style="background:${TYRE_COLORS[c]};"></span>${c}</button>`).join("")}
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);display:flex;gap:10px;flex-wrap:wrap;">
+        ${TYRE_ORDER.map(c => `<span style="display:inline-flex;align-items:center;gap:4px;"><span class="tyre-dot" style="background:${TYRE_COLORS[c]};"></span>${c}</span>`).join("")}
+      </div>
+    </div>`;
+    tyreBar.querySelectorAll(".tyre-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        state.tyreSort = chip.dataset.tyre;
+        renderMetricView();
+      });
+    });
+  } else {
+    tyreBar.innerHTML = "";
+  }
+
+  // Stats
+  const vals = filtered.map(d => getNumericVal(d, m));
+  const stats = calcStats(vals);
+
+  // KPI Grid
+  const kpiGrid = document.getElementById("kpiGrid");
+  if (m.type === "tyre" && state.tyreSort === "ALL") {
+    const tyreDrivers = filtered.filter(hasTyres);
+    kpiGrid.innerHTML = TYRE_ORDER.map(c => {
+      const avg = tyreDrivers.length ? (tyreDrivers.reduce((a, d) => a + d._tyres[c], 0) / tyreDrivers.length) : 0;
+      const usedCnt = tyreDrivers.filter(d => d._tyres[c] > 0).length;
+      return `<div class="kpi-card">
+        <span class="kpi-label" style="display:flex;align-items:center;gap:5px;"><span class="tyre-dot" style="background:${TYRE_COLORS[c]};"></span>${c}</span>
+        <span class="kpi-value num">${avg.toFixed(1)}%</span>
+        <span class="kpi-sub">${usedCnt}/${tyreDrivers.length} ${state.lang === "en" ? "drivers" : "пілотів"}</span>
+      </div>`;
+    }).join("");
+  } else {
+    const validDrivers = filtered.filter(d => getNumericVal(d, m) !== null);
+    let leaderVal = null, leaderNames = "—";
+    if (validDrivers.length) {
+      const sortedBest = [...validDrivers].sort((a, b) => {
+        const av = getNumericVal(a, m), bv = getNumericVal(b, m);
+        return m.dir === "low" ? av - bv : bv - av;
+      });
+      leaderVal = getNumericVal(sortedBest[0], m);
+      const tied = sortedBest.filter(d => getNumericVal(d, m) === leaderVal);
+      leaderNames = tied.length > 2 ? `${tied[0].Driver} (+${tied.length - 1})` : tied.map(d => d.Driver).join(", ");
+    }
+    kpiGrid.innerHTML = `
+      <div class="kpi-card">
+        <span class="kpi-label">${esc(t("kpi_leader"))}</span>
+        <span class="kpi-value accent num">${leaderVal !== null ? esc(formatScalar(leaderVal, m)) : "—"}</span>
+        <span class="kpi-sub" title="${esc(leaderNames)}">${esc(leaderNames)}</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">${esc(t("kpi_avg"))}</span>
+        <span class="kpi-value num">${stats.mean !== null ? esc(formatScalar(stats.mean, m)) : "—"}</span>
+        <span class="kpi-sub">${m.type === "signed" ? "Grid → Finish" : ""}</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">${esc(t("kpi_median"))}</span>
+        <span class="kpi-value num">${stats.median !== null ? esc(formatScalar(stats.median, m)) : "—"}</span>
+        <span class="kpi-sub">P50</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">${esc(t("kpi_range"))}</span>
+        <span class="kpi-value num" style="font-size:15px;">${stats.min !== null ? `${esc(formatScalar(stats.min, m))} / ${esc(formatScalar(stats.max, m))}` : "—"}</span>
+        <span class="kpi-sub">min / max</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">${esc(t("kpi_count"))}</span>
+        <span class="kpi-value num">${stats.count} / ${filtered.length}</span>
+        <span class="kpi-sub">${state.lang === "en" ? `${META.totalDrivers} total` : `всього ${META.totalDrivers}`}</span>
+      </div>`;
+  }
+
+  // Sort drivers
+  const sorted = [...filtered].sort((a, b) => {
+    const av = getNumericVal(a, m), bv = getNumericVal(b, m);
+    if (av === null && bv === null) return (a.Position ?? 999) - (b.Position ?? 999);
+    if (av === null) return 1;
+    if (bv === null) return -1;
+    if (av !== bv) {
+      const bestAsc = m.dir === "low";
+      const asc = state.sortBest ? bestAsc : !bestAsc;
+      return asc ? av - bv : bv - av;
+    }
+    const ld = subDiff(a, b, m);
+    if (ld) return state.sortBest ? ld : -ld;
+    return (a.Position ?? 999) - (b.Position ?? 999);
+  });
+
+  // Top-3 Podium (strictly best-ordered valid drivers)
+  const validBest = [...filtered].filter(d => getNumericVal(d, m) !== null).sort((a, b) => {
+    const av = getNumericVal(a, m), bv = getNumericVal(b, m);
+    if (av !== bv) return m.dir === "low" ? av - bv : bv - av;
+    const ld = subDiff(a, b, m);
+    if (ld) return ld;
+    return (a.Position ?? 999) - (b.Position ?? 999);
+  });
+  const podiumGrid = document.getElementById("podiumGrid");
+  if (validBest.length && !(m.type === "tyre" && state.tyreSort === "ALL")) {
+    podiumGrid.style.display = "";
+    podiumGrid.innerHTML = validBest.slice(0, 3).map((d, i) => {
+      const cls = `p${i + 1}`;
+      const valStr = m.type === "tyre" ? `${d._tyres[state.tyreSort]}%` : formatVal(d, m);
+      return `<div class="podium-card ${cls}" data-driver="${esc(d.Driver)}">
+        <div class="podium-medal num">${i + 1}</div>
+        <div class="podium-info">
+          <div class="podium-name">${esc(d.Driver)}</div>
+          <div class="podium-team">${teamDotHtml(d.Team)}${esc(d.Team || t("no_team"))} · ${d.Races} ${esc(t("races_short"))}</div>
+        </div>
+        <div class="podium-val num">${esc(valStr)}<small>P${d.Position ?? "—"}</small></div>
+      </div>`;
+    }).join("");
+    podiumGrid.querySelectorAll(".podium-card").forEach(el => {
+      el.addEventListener("click", () => openDriverModal(el.dataset.driver));
+    });
+  } else {
+    podiumGrid.style.display = "none";
+  }
+
+  // Bar list
+  const displayRows = state.hideNull ? sorted.filter(d => getNumericVal(d, m) !== null) : sorted;
+  document.getElementById("chartToolbarInfo").textContent = `${displayRows.length} / ${META.totalDrivers} · ${mLabel(m)}` + (m.type === "tyre" && state.tyreSort === "ALL" ? ` (${t("laps_short")})` : "");
+  document.getElementById("chartToolbarLegend").textContent =
+    m.type === "tyre" ? "Hard / Medium / Soft / Inter / Wet" :
+    m.type === "streak" ? t("active_streak") :
+    (stats.mean !== null && m.type !== "signed") ? `${t("avg_line")} (${formatScalar(stats.mean, m)})` : "";
+
+  const chartList = document.getElementById("chartList");
+  if (!displayRows.length) {
+    chartList.innerHTML = `<div class="empty-state">${esc(t("no_data"))}</div>`;
+    return;
+  }
+
+  // Scale parameters
+  const validVals = displayRows.map(d => getNumericVal(d, m)).filter(v => v !== null);
+  const maxAbs = validVals.length ? Math.max(...validVals.map(v => Math.abs(v)), 0.001) : 1;
+  const maxPos = m.type === "pct" ? Math.max(100, ...(validVals.length ? validVals : [100])) : (validVals.length ? Math.max(...validVals, 0.001) : 1);
+  const q = state.search.trim().toLowerCase();
+
+  let html = "";
+  let prevRankVal = null, displayRank = 0;
+  displayRows.forEach((d, idx) => {
+    const val = getNumericVal(d, m);
+    let rankText = "—";
+    let rankCls = "";
+    if (val !== null) {
+      if (state.sortBest) {
+        if (val !== prevRankVal) { displayRank = idx + 1; prevRankVal = val; }
+        rankText = displayRank;
+      } else {
+        rankText = idx + 1;
+      }
+      if (state.sortBest && displayRank === 1) rankCls = "top1";
+      else if (state.sortBest && displayRank === 2) rankCls = "top2";
+      else if (state.sortBest && displayRank === 3) rankCls = "top3";
+    }
+
+    let barInner = "";
+    let trackCls = "bar-track";
+    let valCls = "bar-val num";
+    let valDisplay = formatVal(d, m);
+    let metaText = `${d.Races} ${t("races_short")}`;
+    let metaCls = "bar-meta num";
+
+    if (m.type === "tyre") {
+      if (!hasTyres(d)) {
+        valCls += " muted";
+        valDisplay = "—";
+        metaText = `${d.Races} ${t("races_short")}`;
+      } else if (state.tyreSort === "ALL") {
+        const sumT = TYRE_ORDER.reduce((a, c) => a + d._tyres[c], 0) || 100;
+        barInner = `<div class="tyre-stack">` + TYRE_ORDER.filter(c => d._tyres[c] > 0).map(c => {
+          const pct = (d._tyres[c] / sumT) * 100;
+          return `<div class="tyre-seg ${c}" style="width:${pct.toFixed(2)}%;background:${TYRE_COLORS[c]};" title="${c}: ${d._tyres[c]}%">${pct >= 11 ? d._tyres[c] + "%" : ""}</div>`;
+        }).join("") + `</div>`;
+        valDisplay = `${d["Tyre Laps"] ?? "—"}`;
+        metaText = t("laps_short");
+      } else {
+        const comp = state.tyreSort;
+        const pct = d._tyres[comp];
+        barInner = `<div class="bar-fill" style="width:${pct}%;background:${TYRE_COLORS[comp]};"></div>`;
+        valDisplay = `${pct}%`;
+        metaText = `${d.Races} ${t("races_short")}`;
+      }
+    } else if (val === null) {
+      valCls += " muted";
+      valDisplay = "—";
+      metaText = `${d.Races} ${t("races_short")}`;
+    } else if (m.type === "signed") {
+      trackCls += " diverging";
+      const pct = Math.min(50, (Math.abs(val) / maxAbs) * 49);
+      barInner = val >= 0
+        ? `<div class="bar-fill div-pos" style="width:${pct.toFixed(2)}%;"></div>`
+        : `<div class="bar-fill div-neg" style="width:${pct.toFixed(2)}%;"></div>`;
+      if (val > 0) valCls += " pos";
+      else if (val < 0) valCls += " neg";
+      metaText = `Q${d["Average Qual Position"] ?? "—"}→R${d["Average Race Position"] ?? "—"}`;
+    } else {
+      const pct = Math.max(val > 0 ? 2 : 0, Math.min(100, (val / maxPos) * 100));
+      const fillCls = (m.cat === "pen" || m.key === "DNF Count" || m.key === "Total Positions Lost") ? "bad"
+        : m.cat === "pace" && m.dir === "low" ? "info"
+        : "green";
+      barInner = `<div class="bar-fill ${fillCls}" style="width:${pct.toFixed(2)}%;"></div>`;
+      if (stats.mean !== null) {
+        const avgPct = Math.max(0, Math.min(100, (stats.mean / maxPos) * 100));
+        barInner += `<div class="bar-avg-line" style="left:${avgPct.toFixed(2)}%;"></div>`;
+        const delta = val - stats.mean;
+        const sign = delta > 0 ? "+" : "";
+        metaText = `${sign}${delta.toFixed(m.type === "int" ? 1 : m.dec)}`;
+        if (m.dir === "high") metaCls += delta > 0.05 ? " delta-good" : delta < -0.05 ? " delta-bad" : "";
+        else if (m.dir === "low") metaCls += delta < -0.05 ? " delta-good" : delta > 0.05 ? " delta-bad" : "";
+      }
+      if (m.subKey) {
+        metaText = subText(d, m);
+        metaCls = "bar-meta num";
+      }
+      if (m.type === "streak" && d[m.streakField].active) {
+        valDisplay = `${d[m.streakField].num}<span class="streak-star">*</span>`;
+      }
+    }
+
+    const hitCls = q ? " search-hit" : "";
+    html += `<div class="bar-row${val === null ? " is-null" : ""}${hitCls}" data-driver="${esc(d.Driver)}" data-metric-val="${esc(withSub(d, m))}" data-races="${d.Races}" data-pos="${d.Position ?? "—"}" data-team="${esc(d.Team || t("no_team"))}">
+      <div class="rank-pill ${rankCls}">${rankText}</div>
+      <div class="driver-cell">
+        <div class="driver-name">${esc(d.Driver)}</div>
+        <div class="driver-sub">${teamDotHtml(d.Team)}<span>${esc(d.Team || t("no_team"))}</span><span>· P${d.Position ?? "—"}</span></div>
+      </div>
+      <div class="${trackCls}">${barInner}</div>
+      <div class="${valCls}">${m.type === "streak" && val !== null ? valDisplay : esc(valDisplay)}</div>
+      <div class="${metaCls}">${esc(metaText)}</div>
+    </div>`;
+  });
+
+  chartList.innerHTML = html;
+
+  // Interactions
+  chartList.querySelectorAll(".bar-row").forEach(row => {
+    row.addEventListener("click", () => openDriverModal(row.dataset.driver));
+    row.addEventListener("mouseenter", e => showTooltip(e, row, m));
+    row.addEventListener("mousemove", moveTooltip);
+    row.addEventListener("mouseleave", hideTooltip);
+  });
+}
+
+// VIEW 2: Full Table
+function renderTableView() {
+  const toggles = document.getElementById("tableGroupToggles");
+  toggles.innerHTML = CATEGORIES.map(cat => {
+    const act = state.visibleGroups.has(cat.id);
+    return `<button type="button" class="grp-chip${act ? " active" : ""}" data-cat="${cat.id}">
+      <span class="cat-dot" style="display:inline-block;margin-right:4px;background:${cat.color};"></span>${esc(cLabel(cat))}
+    </button>`;
+  }).join("");
+  toggles.querySelectorAll(".grp-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.cat;
+      if (state.visibleGroups.has(id) && state.visibleGroups.size > 1) state.visibleGroups.delete(id);
+      else state.visibleGroups.add(id);
+      renderTableView();
+    });
+  });
+
+  document.getElementById("heatmapToggleBtn").classList.toggle("active", state.heatmap);
+
+  const visibleMetrics = METRICS.filter(m => state.visibleGroups.has(m.cat));
+  const filtered = getFilteredDrivers();
+  document.getElementById("tblCountBadge").textContent = filtered.length;
+
+  // Precompute min/max for heatmap across filtered rows
+  const ranges = {};
+  for (const m of visibleMetrics) {
+    if (m.type === "tyre") continue;
+    const nums = filtered.map(d => getNumericVal(d, m)).filter(v => v !== null);
+    if (nums.length) ranges[m.key] = { min: Math.min(...nums), max: Math.max(...nums) };
+  }
+
+  // Sort
+  const sorted = [...filtered].sort((a, b) => {
+    const col = state.tableSortCol;
+    if (col === "Position") {
+      const av = a.Position ?? 999, bv = b.Position ?? 999;
+      return state.tableSortAsc ? av - bv : bv - av;
+    }
+    if (col === "Driver") {
+      return state.tableSortAsc ? a.Driver.localeCompare(b.Driver) : b.Driver.localeCompare(a.Driver);
+    }
+    if (col === "Team") {
+      const av = a.Team || "zzz", bv = b.Team || "zzz";
+      return state.tableSortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+    }
+    const m = METRIC_MAP[col];
+    if (!m) return 0;
+    const av = getNumericVal(a, m), bv = getNumericVal(b, m);
+    if (av === null && bv === null) return (a.Position ?? 999) - (b.Position ?? 999);
+    if (av === null) return 1;
+    if (bv === null) return -1;
+    if (av !== bv) return state.tableSortAsc ? av - bv : bv - av;
+    const ld = subDiff(a, b, m);
+    if (ld) return state.tableSortAsc ? -ld : ld;
+    return (a.Position ?? 999) - (b.Position ?? 999);
+  });
+
+  const ind = col => state.tableSortCol === col ? `<span class="sort-ind">${state.tableSortAsc ? "▲" : "▼"}</span>` : "";
+
+  let thead = `<tr>
+    <th class="sticky-pos align-center${state.tableSortCol === "Position" ? " col-active" : ""}" data-col="Position">${esc(t("pos_col"))}${ind("Position")}</th>
+    <th class="sticky-driver align-left${state.tableSortCol === "Driver" ? " col-active" : ""}" data-col="Driver">${esc(t("driver_col"))}${ind("Driver")}</th>
+    <th class="align-left${state.tableSortCol === "Team" ? " col-active" : ""}" data-col="Team">${esc(t("team_col"))}${ind("Team")}</th>`;
+  for (const m of visibleMetrics) {
+    const act = state.tableSortCol === m.key;
+    const fl = state.flashCol === m.key ? " col-flash" : "";
+    const cat = CAT_MAP[m.cat];
+    thead += `<th class="${act ? "col-active" : ""}${fl}" data-col="${esc(m.key)}" title="${esc(m.key)}" style="border-top:2px solid ${cat.color};">${esc(mLabel(m))}${ind(m.key)}</th>`;
+  }
+  thead += `</tr>`;
+  document.getElementById("fullTableHead").innerHTML = thead;
+
+  let tbody = "";
+  if (!sorted.length) {
+    tbody = `<tr><td colspan="${visibleMetrics.length + 3}" class="empty-state">${esc(t("no_data"))}</td></tr>`;
+  } else {
+    for (const d of sorted) {
+      tbody += `<tr data-driver="${esc(d.Driver)}">
+        <td class="sticky-pos align-center num" style="font-weight:800;color:${d.Position === 1 ? "var(--gold)" : d.Position === 2 ? "var(--silver)" : d.Position === 3 ? "var(--bronze)" : "var(--text-dim)"};">${d.Position ?? "—"}</td>
+        <td class="sticky-driver align-left td-driver-name">${esc(d.Driver)}</td>
+        <td class="align-left"><span class="td-team">${teamDotHtml(d.Team)}${esc(d.Team || "—")}</span></td>`;
+      for (const m of visibleMetrics) {
+        const actCls = state.tableSortCol === m.key ? " col-active" : "";
+        if (m.type === "tyre") {
+          if (!hasTyres(d)) {
+            tbody += `<td class="is-null${actCls}">—</td>`;
+          } else {
+            const sumT = TYRE_ORDER.reduce((a, c) => a + d._tyres[c], 0) || 100;
+            const bar = `<div class="mini-tyre-bar">` + TYRE_ORDER.filter(c => d._tyres[c] > 0).map(c =>
+              `<div style="width:${((d._tyres[c]/sumT)*100).toFixed(1)}%;background:${TYRE_COLORS[c]};"></div>`
+            ).join("") + `</div>`;
+            const topStr = state.tyreSort === "ALL" ? `${d["Tyre Laps"] ?? "—"} ${t("laps_short")}` : `${state.tyreSort[0]}${d._tyres[state.tyreSort]}%`;
+            tbody += `<td class="align-left${actCls}" title="${esc(d["Tyre Compound Usage"])}"><span class="mini-tyre-cell">${bar}<span class="mini-tyre-txt num">${esc(topStr)}</span></span></td>`;
+          }
+        } else {
+          const nv = getNumericVal(d, m);
+          const bg = (state.heatmap && nv !== null && ranges[m.key])
+            ? percentileColor(nv, ranges[m.key].min, ranges[m.key].max, m.dir) : "";
+          const styleAttr = bg ? ` style="background:${bg};"` : "";
+          const disp = m.type === "streak" && nv !== null && d[m.streakField].active
+            ? `${d[m.streakField].num}<span class="streak-star">*</span>`
+            : esc(withSub(d, m));
+          tbody += `<td class="${nv === null ? "is-null" : ""}${actCls}"${styleAttr}>${disp}</td>`;
+        }
+      }
+      tbody += `</tr>`;
+    }
+  }
+  document.getElementById("fullTableBody").innerHTML = tbody;
+  state.flashCol = null;
+
+  document.querySelectorAll("#fullTableHead th").forEach(th => {
+    th.addEventListener("click", () => {
+      const col = th.dataset.col;
+      if (state.tableSortCol === col) state.tableSortAsc = !state.tableSortAsc;
+      else {
+        state.tableSortCol = col;
+        const m = METRIC_MAP[col];
+        state.tableSortAsc = (col === "Position" || col === "Driver" || col === "Team") ? true : (m ? m.dir === "low" : false);
+      }
+      if (METRIC_MAP[col]) {
+        state.activeMetric = col;
+        renderMetricButtons();
+      }
+      renderTableView();
+    });
+  });
+
+  document.querySelectorAll("#fullTableBody tr[data-driver]").forEach(tr => {
+    tr.addEventListener("click", () => openDriverModal(tr.dataset.driver));
+  });
+}
+
+// VIEW 3: Head-to-Head Comparison
+function renderH2HView() {
+  const opts = DRIVERS.map(d => `<option value="${esc(d.Driver)}">${d.Position ? `P${d.Position} — ` : ""}${esc(d.Driver)}${d.Team ? ` (${esc(d.Team)})` : ""}</option>`).join("");
+  const selA = document.getElementById("h2hSelectA");
+  const selB = document.getElementById("h2hSelectB");
+  selA.innerHTML = opts;
+  selB.innerHTML = opts;
+  selA.value = state.h2hA;
+  selB.value = state.h2hB;
+
+  const dA = DRIVERS.find(d => d.Driver === state.h2hA) || DRIVERS[0];
+  const dB = DRIVERS.find(d => d.Driver === state.h2hB) || DRIVERS[1];
+
+  document.getElementById("h2hMetaA").innerHTML = `${teamDotHtml(dA.Team)}${esc(dA.Team || t("no_team"))} · P${dA.Position ?? "—"} · ${dA.Races} ${esc(t("races_short"))}`;
+  document.getElementById("h2hMetaB").innerHTML = `${teamDotHtml(dB.Team)}${esc(dB.Team || t("no_team"))} · P${dB.Position ?? "—"} · ${dB.Races} ${esc(t("races_short"))}`;
+
+  let winsA = 0, winsB = 0, ties = 0;
+  let rowsHtml = "";
+  for (const cat of CATEGORIES) {
+    const catM = METRICS.filter(m => m.cat === cat.id);
+    rowsHtml += `<div class="h2h-cat-title"><span class="cat-dot" style="background:${cat.color};"></span>${esc(cLabel(cat))}</div>`;
+    for (const m of catM) {
+      if (m.type === "tyre") {
+        const sumA = TYRE_ORDER.reduce((a, c) => a + dA._tyres[c], 0);
+        const sumB = TYRE_ORDER.reduce((a, c) => a + dB._tyres[c], 0);
+        const barA = sumA > 0 ? `<div class="tyre-stack" style="height:12px;">` + TYRE_ORDER.filter(c => dA._tyres[c] > 0).map(c =>
+          `<div style="width:${((dA._tyres[c]/sumA)*100).toFixed(1)}%;background:${TYRE_COLORS[c]};" title="${c}: ${dA._tyres[c]}%"></div>`
+        ).join("") + `</div>` : "";
+        const barB = sumB > 0 ? `<div class="tyre-stack" style="height:12px;">` + TYRE_ORDER.filter(c => dB._tyres[c] > 0).map(c =>
+          `<div style="width:${((dB._tyres[c]/sumB)*100).toFixed(1)}%;background:${TYRE_COLORS[c]};" title="${c}: ${dB._tyres[c]}%"></div>`
+        ).join("") + `</div>` : "";
+        rowsHtml += `<div class="h2h-row">
+          <div class="h2h-val left" style="font-size:10.5px;">${sumA > 0 ? `H${dA._tyres.Hard} M${dA._tyres.Medium}` : "—"}</div>
+          <div class="h2h-bar-bg left" style="height:12px;">${barA}</div>
+          <div class="h2h-metric-name">${esc(mLabel(m))}</div>
+          <div class="h2h-bar-bg right" style="height:12px;">${barB}</div>
+          <div class="h2h-val right" style="font-size:10.5px;">${sumB > 0 ? `H${dB._tyres.Hard} M${dB._tyres.Medium}` : "—"}</div>
+        </div>`;
+        continue;
+      }
+
+      const av = getNumericVal(dA, m), bv = getNumericVal(dB, m);
+      let clsA = "", clsB = "";
+      let pA = 0, pB = 0;
+      if (av !== null && bv !== null && m.dir !== "neutral") {
+        if (av === bv) ties++;
+        else {
+          const aWins = m.dir === "low" ? av < bv : av > bv;
+          if (aWins) { winsA++; clsA = "win-a"; } else { winsB++; clsB = "win-b"; }
+        }
+      }
+      const allVals = DRIVERS.map(d => getNumericVal(d, m)).filter(v => v !== null);
+      const maxAbs = allVals.length ? Math.max(...allVals.map(v => Math.abs(v)), 0.001) : 1;
+      if (av !== null) pA = Math.max(4, Math.min(100, (Math.abs(av) / maxAbs) * 100));
+      if (bv !== null) pB = Math.max(4, Math.min(100, (Math.abs(bv) / maxAbs) * 100));
+
+      rowsHtml += `<div class="h2h-row">
+        <div class="h2h-val left ${clsA}">${esc(formatVal(dA, m))}</div>
+        <div class="h2h-bar-bg left">${av !== null ? `<div class="h2h-bar-fill-a${clsB ? " lose" : ""}" style="width:${pA.toFixed(1)}%;"></div>` : ""}</div>
+        <div class="h2h-metric-name">${esc(mLabel(m))}</div>
+        <div class="h2h-bar-bg right">${bv !== null ? `<div class="h2h-bar-fill-b${clsA ? " lose" : ""}" style="width:${pB.toFixed(1)}%;"></div>` : ""}</div>
+        <div class="h2h-val right ${clsB}">${esc(formatVal(dB, m))}</div>
+      </div>`;
+    }
+  }
+
+  document.getElementById("h2hScore").innerHTML = `<span class="a">${winsA}</span><span class="t">:</span><span class="b">${winsB}</span><span class="t">(${ties} ${esc(t("tied"))})</span>`;
+  document.getElementById("h2hRows").innerHTML = rowsHtml;
+}
+
+// Driver Profile Modal
+function openDriverModal(name) {
+  const d = DRIVERS.find(x => x.Driver === name);
+  if (!d) return;
+  state.modalDriver = name;
+
+  document.getElementById("modalDriverPos").textContent = d.Position ? `P${d.Position}` : "—";
+  document.getElementById("modalDriverName").textContent = d.Driver;
+  document.getElementById("modalFootHint").textContent = t("modal_hint");
+
+  const badges = [
+    `<span class="meta-badge">${teamDotHtml(d.Team)}${esc(d.Team || t("no_team"))}</span>`,
+    `<span class="meta-badge num">${d.Races} ${esc(t("races_short"))}</span>`,
+    ...(d["Finish Rate %"] !== null ? [`<span class="meta-badge num">${d["Finish Rate %"]}% ${state.lang === "en" ? "finish" : "фінішів"}</span>`] : [])
+  ];
+  if (d._finStreak.active) badges.push(`<span class="meta-badge" style="border-color:var(--masters-border);color:var(--masters-bright);">★ Finish ${d._finStreak.raw}</span>`);
+  if (d._ptsStreak.active) badges.push(`<span class="meta-badge" style="border-color:var(--masters-border);color:var(--masters-bright);">★ Points ${d._ptsStreak.raw}</span>`);
+  document.getElementById("modalDriverBadges").innerHTML = badges.join("");
+
+  // Visuals: Tyre + Penalty Split
+  const sumT = TYRE_ORDER.reduce((a, c) => a + d._tyres[c], 0);
+  const tyreStack = sumT > 0
+    ? `<div class="tyre-stack" style="height:20px;border-radius:6px;">` + TYRE_ORDER.filter(c => d._tyres[c] > 0).map(c =>
+        `<div class="tyre-seg ${c}" style="width:${((d._tyres[c]/sumT)*100).toFixed(1)}%;background:${TYRE_COLORS[c]};">${d._tyres[c] >= 10 ? d._tyres[c] + "%" : ""}</div>`
+      ).join("") + `</div>`
+    : `<div style="height:20px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-muted);">—</div>`;
+  const tyreLegend = sumT > 0
+    ? `<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--text-dim);">` +
+        TYRE_ORDER.filter(c => d._tyres[c] > 0).map(c =>
+          `<span style="display:inline-flex;align-items:center;gap:4px;"><span class="tyre-dot" style="background:${TYRE_COLORS[c]};"></span>${c} ${d._tyres[c]}%</span>`
+        ).join("") + `</div>`
+    : "";
+
+  const ig = d["In-Game Penalty Time (Total)"] || 0;
+  const st = d["Steward Penalty Time (Total)"] || 0;
+  const totPen = ig + st;
+  const penBar = totPen > 0
+    ? `<div class="tyre-stack" style="height:20px;border-radius:6px;">
+         ${ig > 0 ? `<div style="width:${(ig/totPen*100).toFixed(1)}%;background:#f59e0b;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#111;">${ig}s</div>` : ""}
+         ${st > 0 ? `<div style="width:${(st/totPen*100).toFixed(1)}%;background:#ef5350;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;">${st}s</div>` : ""}
+       </div>`
+    : `<div style="height:20px;border-radius:6px;background:rgba(34,197,94,0.16);border:1px solid rgba(34,197,94,0.48);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#4ade80;">${state.lang === "en" ? "0 s — Clean" : "0 с — Без штрафів"}</div>`;
+
+  let bodyHtml = `<div class="modal-visuals">
+    <div class="mini-vis-card">
+      <div class="mini-vis-title">${esc(t("tyre_usage"))}</div>
+      ${tyreStack}${tyreLegend}
+    </div>
+    <div class="mini-vis-card">
+      <div class="mini-vis-title">${esc(t("pen_split"))}</div>
+      ${penBar}
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-dim);">
+        <span><span class="tyre-dot" style="display:inline-block;margin-right:4px;background:#f59e0b;"></span>${esc(t("ingame"))}: <strong class="num" style="color:#fff;">${ig} s</strong></span>
+        <span><span class="tyre-dot" style="display:inline-block;margin-right:4px;background:#ef5350;"></span>${esc(t("steward"))}: <strong class="num" style="color:#fff;">${st} s</strong></span>
+      </div>
+    </div>
+  </div>`;
+
+  for (const cat of CATEGORIES) {
+    const catM = METRICS.filter(m => m.cat === cat.id && m.type !== "tyre");
+    if (!catM.length) continue;
+    bodyHtml += `<div class="modal-stats-cat">
+      <div class="modal-cat-hdr"><span class="cat-dot" style="background:${cat.color};"></span>${esc(cLabel(cat))}</div>
+      <div class="modal-stats-grid">`;
+    for (const m of catM) {
+      const rk = computeRank(d, m);
+      const pctBar = rk ? Math.max(4, ((rk.total - rk.rank + 1) / rk.total) * 100) : 0;
+      bodyHtml += `<div class="mstat" data-jump="${esc(m.key)}">
+        <div class="mstat-label">${esc(mLabel(m))}</div>
+        <div class="mstat-val-row">
+          <span class="mstat-val">${esc(withSub(d, m))}</span>
+          <span class="mstat-rank num">${rk ? `#${rk.rank} ${esc(t("rank_of"))} ${rk.total}` : "—"}</span>
+        </div>
+        <div class="mstat-bar"><div style="width:${pctBar.toFixed(0)}%;"></div></div>
+      </div>`;
+    }
+    bodyHtml += `</div></div>`;
+  }
+
+  document.getElementById("modalBody").innerHTML = bodyHtml;
+  document.getElementById("modalBody").querySelectorAll(".mstat").forEach(el => {
+    el.addEventListener("click", () => {
+      closeDriverModal();
+      state.activeMetric = el.dataset.jump;
+      switchTab("metric");
+      renderMetricButtons();
+      renderMetricView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  document.getElementById("driverModalBackdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeDriverModal() {
+  document.getElementById("driverModalBackdrop").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+// Tooltip
+const tt = document.getElementById("tooltip");
+function showTooltip(e, row, m) {
+  if (window.innerWidth <= 760) return;
+  tt.innerHTML = `<div class="tt-name">${esc(row.dataset.driver)}</div>
+    <div class="tt-row"><span>${esc(mLabel(m))}</span><strong>${esc(row.dataset.metricVal)}</strong></div>
+    <div class="tt-row"><span>${esc(t("team_col"))}</span><span>${esc(row.dataset.team)}</span></div>
+    <div class="tt-row"><span>${esc(t("pos_col"))} / ${esc(t("races_short"))}</span><span>P${esc(row.dataset.pos)} · ${esc(row.dataset.races)}</span></div>`;
+  tt.style.display = "block";
+  moveTooltip(e);
+}
+function moveTooltip(e) {
+  const x = Math.min(window.innerWidth - tt.offsetWidth - 12, e.clientX + 14);
+  const y = Math.min(window.innerHeight - tt.offsetHeight - 12, e.clientY + 14);
+  tt.style.left = Math.max(8, x) + "px";
+  tt.style.top = Math.max(8, y) + "px";
+}
+function hideTooltip() { tt.style.display = "none"; }
+
+// Export CSV
+function exportCSV() {
+  const cols = ["Position", "Driver", "Team", ...METRICS.flatMap(m => m.subKey ? [m.key, m.subKey] : m.type === "tyre" ? ["Tyre Laps", m.key] : [m.key])];
+  const rows = getFilteredDrivers();
+  const csvEsc = v => {
+    const s = v === null || v === undefined ? "" : String(v);
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const lines = [cols.map(csvEsc).join(",")];
+  for (const d of rows) {
+    lines.push(cols.map(c => csvEsc(d[c])).join(","));
+  }
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "f1ua_masters_filtered.csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+// Switch Tabs
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
+  document.getElementById(`view-${tab}`).classList.add("active");
+  document.getElementById("metricsPanel").style.display = tab === "h2h" ? "none" : "";
+  document.getElementById("metricsHint").textContent = tab === "metric" ? t("hint_metric") : tab === "table" ? t("hint_table") : t("hint_h2h");
+  if (tab === "metric") renderMetricView();
+  if (tab === "table") renderTableView();
+  if (tab === "h2h") renderH2HView();
+}
+
+function updateSearchUI() {
+  const filtered = getFilteredDrivers();
+  document.getElementById("tblCountBadge").textContent = filtered.length;
+  document.getElementById("searchCount").textContent = state.search ? `${filtered.length}` : "";
+  document.getElementById("clearSearchBtn").style.display = state.search ? "" : "none";
+}
+
+function refreshAll() {
+  updateSearchUI();
+  renderI18nChrome();
+  renderMetricButtons();
+  if (state.tab === "metric") renderMetricView();
+  else if (state.tab === "table") renderTableView();
+  else renderH2HView();
+}
+
+// Bind Events
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+
+document.querySelectorAll(".lang-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.lang = btn.dataset.lang;
+    refreshAll();
+  });
+});
+
+document.getElementById("searchInput").addEventListener("input", e => {
+  state.search = e.target.value;
+  updateSearchUI();
+  if (state.tab === "metric") renderMetricView();
+  else if (state.tab === "table") renderTableView();
+});
+
+document.getElementById("clearSearchBtn").addEventListener("click", () => {
+  state.search = "";
+  document.getElementById("searchInput").value = "";
+  updateSearchUI();
+  if (state.tab === "metric") renderMetricView();
+  else if (state.tab === "table") renderTableView();
+});
+
+document.getElementById("teamFilter").addEventListener("change", e => {
+  state.teamFilter = e.target.value;
+  updateSearchUI();
+  if (state.tab === "metric") renderMetricView();
+  else if (state.tab === "table") renderTableView();
+});
+
+document.querySelectorAll("[data-minraces]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.minRaces = Number(btn.dataset.minraces);
+    document.querySelectorAll("[data-minraces]").forEach(b => b.classList.toggle("active", b === btn));
+    updateSearchUI();
+    if (state.tab === "metric") renderMetricView();
+    else if (state.tab === "table") renderTableView();
+  });
+});
+
+document.getElementById("teamOnlyBtn").addEventListener("click", e => {
+  state.teamOnly = !state.teamOnly;
+  e.currentTarget.classList.toggle("active", state.teamOnly);
+  updateSearchUI();
+  if (state.tab === "metric") renderMetricView();
+  else if (state.tab === "table") renderTableView();
+});
+
+document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+  state.search = "";
+  document.getElementById("searchInput").value = "";
+  state.teamFilter = "ALL";
+  document.getElementById("teamFilter").value = "ALL";
+  state.minRaces = 0;
+  state.teamOnly = false;
+  state.sortBest = true;
+  state.hideNull = false;
+  state.tyreSort = "ALL";
+  state.tableSortCol = "Position";
+  state.tableSortAsc = true;
+  document.querySelectorAll("[data-minraces]").forEach(b => b.classList.toggle("active", Number(b.dataset.minraces) === 0));
+  document.getElementById("teamOnlyBtn").classList.remove("active");
+  refreshAll();
+});
+
+document.getElementById("exportCsvBtn").addEventListener("click", exportCSV);
+
+document.getElementById("sortBestBtn").addEventListener("click", () => { state.sortBest = true; renderMetricView(); });
+document.getElementById("sortWorstBtn").addEventListener("click", () => { state.sortBest = false; renderMetricView(); });
+document.getElementById("toggleNullBtn").addEventListener("click", () => { state.hideNull = !state.hideNull; renderMetricView(); });
+
+document.getElementById("heatmapToggleBtn").addEventListener("click", () => { state.heatmap = !state.heatmap; renderTableView(); });
+document.getElementById("resetSortTableBtn").addEventListener("click", () => {
+  state.tableSortCol = "Position"; state.tableSortAsc = true; renderTableView();
+});
+
+document.getElementById("mobileExpandBtn").addEventListener("click", () => {
+  state.mobileGridOpen = !state.mobileGridOpen;
+  document.getElementById("metricGroupsContainer").classList.toggle("expanded", state.mobileGridOpen);
+  document.getElementById("mobileExpandChevron").textContent = state.mobileGridOpen ? "▴" : "▾";
+});
+
+document.getElementById("h2hSelectA").addEventListener("change", e => { state.h2hA = e.target.value; renderH2HView(); });
+document.getElementById("h2hSelectB").addEventListener("change", e => { state.h2hB = e.target.value; renderH2HView(); });
+document.getElementById("h2hSwapBtn").addEventListener("click", () => {
+  const tmp = state.h2hA; state.h2hA = state.h2hB; state.h2hB = tmp; renderH2HView();
+});
+
+document.getElementById("modalCloseBtn").addEventListener("click", closeDriverModal);
+document.getElementById("driverModalBackdrop").addEventListener("click", e => {
+  if (e.target.id === "driverModalBackdrop") closeDriverModal();
+});
+document.getElementById("modalCompareBtn").addEventListener("click", () => {
+  if (state.modalDriver) {
+    state.h2hA = state.modalDriver;
+    if (state.h2hB === state.h2hA) state.h2hB = DRIVERS.find(d => d.Driver !== state.h2hA)?.Driver || state.h2hA;
+  }
+  closeDriverModal();
+  switchTab("h2h");
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if (document.getElementById("driverModalBackdrop").classList.contains("open")) closeDriverModal();
+    else if (state.search) {
+      state.search = ""; document.getElementById("searchInput").value = ""; updateSearchUI();
+      if (state.tab === "metric") renderMetricView(); else if (state.tab === "table") renderTableView();
+    }
+  } else if (e.key === "/" && !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+    e.preventDefault();
+    document.getElementById("searchInput").focus();
+  }
+});
+
+// Init
+refreshAll();
+</script>
+</body>
+</html>

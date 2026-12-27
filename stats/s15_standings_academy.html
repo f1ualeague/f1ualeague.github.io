@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academy Tier — Championship Standings</title>
+<style>
+  :root {
+    --bg: #06120d;
+    --bg-card: #0c1f17;
+    --bg-card-hover: #122e23;
+    --bg-input: #091812;
+    --border: #1b4232;
+    --border-strong: #265c46;
+    --text: #ecfdf5;
+    --text-muted: #86c7ab;
+    --accent: #10b981;
+    --accent-bright: #34d399;
+    --accent-dim: rgba(16, 185, 129, 0.14);
+    --accent-glow: rgba(16, 185, 129, 0.28);
+    --danger: #f87171;
+    --warn: #facc15;
+    --info: #38bdf8;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: radial-gradient(circle at 12% -10%, rgba(16, 185, 129, 0.18), transparent 40%),
+                radial-gradient(circle at 88% 0%, rgba(52, 211, 153, 0.10), transparent 38%),
+                var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.45;
+  }
+
+  .container {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 24px 20px 48px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 22px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: var(--accent-bright);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 999px;
+    box-shadow: 0 0 18px var(--accent-glow);
+  }
+
+  .tier-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-bright);
+    box-shadow: 0 0 8px var(--accent-bright);
+  }
+
+  .title-block h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+
+  .title-block p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Language Toggle */
+  .lang-switch {
+    display: inline-flex;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .lang-btn:hover { color: #fff; }
+  .lang-btn.active {
+    background: var(--accent);
+    color: #052e1e;
+    box-shadow: 0 2px 10px var(--accent-glow);
+  }
+
+  /* Category Tabs (2 buttons) */
+  .tabs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  @media (max-width: 600px) {
+    .tabs-grid { grid-template-columns: 1fr; }
+  }
+
+  .tab-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 16px 20px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-card-hover);
+    transform: translateY(-1px);
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(52, 211, 153, 0.08));
+    border-color: var(--accent);
+    box-shadow: 0 6px 24px rgba(16, 185, 129, 0.2);
+  }
+
+  .tab-label {
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .tab-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .tab-count {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    color: var(--text-muted);
+  }
+
+  .tab-btn.active .tab-count {
+    background: var(--accent);
+    color: #052e1e;
+  }
+
+  /* KPI Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+  }
+
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 18px;
+  }
+
+  .kpi-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .kpi-val {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--accent-bright);
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 180px;
+    min-width: 150px;
+  }
+
+  .control-group label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .control-group input,
+  .control-group select {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .control-group input:focus,
+  .control-group select:focus {
+    border-color: var(--accent);
+  }
+
+  .reset-btn {
+    align-self: flex-end;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    padding: 9px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .reset-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent-bright);
+    background: var(--accent-dim);
+  }
+
+  /* Table Card */
+  .table-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .table-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    max-height: 72vh;
+    overflow-y: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #0a1b14;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 13px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-strong);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+
+  thead th:hover {
+    color: var(--accent-bright);
+    background: #102b20;
+  }
+
+  thead th.sorted {
+    color: var(--accent-bright);
+  }
+
+  .sort-arrow {
+    display: inline-block;
+    margin-left: 5px;
+    font-size: 10px;
+    opacity: 0.55;
+  }
+
+  thead th.sorted .sort-arrow { opacity: 1; }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(27, 66, 50, 0.65);
+    transition: background 0.12s ease;
+  }
+
+  tbody tr:hover {
+    background: rgba(16, 185, 129, 0.07);
+  }
+
+  tbody td {
+    padding: 11px 14px;
+    white-space: nowrap;
+  }
+
+  .pos-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 7px;
+    font-weight: 800;
+    font-size: 12.5px;
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+  }
+
+  .pos-1 { background: rgba(250, 204, 21, 0.2); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.45); }
+  .pos-2 { background: rgba(226, 232, 240, 0.16); color: #f1f5f9; border: 1px solid rgba(226, 232, 240, 0.35); }
+  .pos-3 { background: rgba(251, 146, 60, 0.18); color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.4); }
+
+  .driver-name {
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .team-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    color: #d1fae5;
+  }
+
+  .team-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .status-pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+  }
+
+  .status-permanent {
+    background: rgba(16, 185, 129, 0.18);
+    color: var(--accent-bright);
+    border-color: rgba(16, 185, 129, 0.4);
+  }
+
+  .status-reserve {
+    background: rgba(148, 163, 184, 0.14);
+    color: #cbd5e1;
+    border-color: rgba(148, 163, 184, 0.3);
+  }
+
+  .metric-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .metric-bar {
+    width: 68px;
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .metric-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #059669, #34d399);
+  }
+
+  .rating-val {
+    font-weight: 800;
+    min-width: 34px;
+    color: #fff;
+  }
+
+  .gap-leader {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #fde047;
+    background: rgba(250, 204, 21, 0.14);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+
+  .muted { color: var(--text-muted); }
+
+  .empty-state {
+    text-align: center;
+    padding: 42px 20px;
+    color: var(--text-muted);
+    font-size: 15px;
+  }
+
+  .footer {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <div class="brand">
+      <div class="title-block">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+          <span class="tier-badge"><span class="tier-dot"></span>Academy Tier</span>
+        </div>
+        <h1 id="pageTitle">Турнірна таблиця — Academy</h1>
+        <p id="pageSubtitle">Інтерактивні результати заліку пілотів та команд</p>
+      </div>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button class="lang-btn active" data-lang="ua" id="btnUa">UA</button>
+      <button class="lang-btn" data-lang="en" id="btnEn">EN</button>
+    </div>
+  </header>
+
+  <nav class="tabs-grid" id="tabsGrid"></nav>
+
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <section class="controls">
+    <div class="control-group" style="flex: 2 1 240px;">
+      <label for="searchInput" id="lblSearch">Пошук пілота</label>
+      <input type="text" id="searchInput" placeholder="Введіть ім'я пілота...">
+    </div>
+    <div class="control-group" id="teamFilterGroup">
+      <label for="filterTeam" id="lblTeam">Команда</label>
+      <select id="filterTeam"></select>
+    </div>
+    <div class="control-group" id="statusFilterGroup">
+      <label for="filterStatus" id="lblStatus">Статус</label>
+      <select id="filterStatus"></select>
+    </div>
+    <button class="reset-btn" id="resetBtn">Скинути фільтри</button>
+  </section>
+
+  <main class="table-card">
+    <div class="table-meta">
+      <span id="rowsInfo">Показано записів: 0</span>
+      <span id="sortHint">Натисніть на заголовок стовпця для сортування</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display:none;"></div>
+    </div>
+  </main>
+
+  <footer class="footer" id="footerText">
+    F1UA League
+  </footer>
+</div>
+
+<script>
+const RAW_DATA = {"drivers": [{"Position": 1, "Driver": "Rostyslav Pyliak", "Team": "Haas", "Status": "Permanent", "Points": 205, "Gap To Leader": 0, "Wins": 2, "Podiums": 6, "Top 10 Finishes": 14, "Best Race Finish": 1, "Highest Grid Position": 2, "Fastest Laps": 0, "Poles": 0, "DOTD": 1, "Penalty Points": 0, "DNF": 0, "Events": 14}, {"Position": 2, "Driver": "Vadym Levchenko", "Team": "McLaren", "Status": "Permanent", "Points": 180, "Gap To Leader": 25, "Wins": 1, "Podiums": 7, "Top 10 Finishes": 13, "Best Race Finish": 1, "Highest Grid Position": 3, "Fastest Laps": 1, "Poles": 0, "DOTD": 0, "Penalty Points": 2, "DNF": 0, "Events": 13}, {"Position": 3, "Driver": "Oleh Kopets", "Team": "Racing Bulls", "Status": "Permanent", "Points": 144, "Gap To Leader": 61, "Wins": 2, "Podiums": 4, "Top 10 Finishes": 10, "Best Race Finish": 1, "Highest Grid Position": 1, "Fastest Laps": 1, "Poles": 1, "DOTD": 2, "Penalty Points": 4, "DNF": 1, "Events": 12}, {"Position": 4, "Driver": "Illia Kravtsov", "Team": "Haas", "Status": "Permanent", "Points": 141, "Gap To Leader": 64, "Wins": 2, "Podiums": 5, "Top 10 Finishes": 9, "Best Race Finish": 1, "Highest Grid Position": 2, "Fastest Laps": 0, "Poles": 0, "DOTD": 1, "Penalty Points": 3, "DNF": 1, "Events": 10}, {"Position": 5, "Driver": "Dmytro Chabaniuk", "Team": "Red Bull", "Status": "Permanent", "Points": 113, "Gap To Leader": 92, "Wins": 1, "Podiums": 5, "Top 10 Finishes": 7, "Best Race Finish": 1, "Highest Grid Position": 1, "Fastest Laps": 1, "Poles": 3, "DOTD": 0, "Penalty Points": 0, "DNF": 0, "Events": 9}, {"Position": 6, "Driver": "Dmytro Cherenkov", "Team": "Alpine", "Status": "Permanent", "Points": 109, "Gap To Leader": 96, "Wins": 0, "Podiums": 1, "Top 10 Finishes": 11, "Best Race Finish": 3, "Highest Grid Position": 3, "Fastest Laps": 2, "Poles": 0, "DOTD": 0, "Penalty Points": 11, "DNF": 0, "Events": 13}, {"Position": 7, "Driver": "Fedir Davydov", "Team": null, "Status": "Reserve", "Points": 100, "Gap To Leader": 105, "Wins": 3, "Podiums": 4, "Top 10 Finishes": 5, "Best Race Finish": 1, "Highest Grid Position": 1, "Fastest Laps": 4, "Poles": 3, "DOTD": 0, "Penalty Points": 1, "DNF": 0, "Events": 5}, {"Position": 8, "Driver": "Eugene Shyshkov", "Team": "Ferrari", "Status": "Permanent", "Points": 89, "Gap To Leader": 116, "Wins": 1, "Podiums": 1, "Top 10 Finishes": 8, "Best Race Finish": 1, "Highest Grid Position": 1, "Fastest Laps": 2, "Poles": 2, "DOTD": 1, "Penalty Points": 8, "DNF": 0, "Events": 11}, {"Position": 9, "Driver": "Vladyslav Borzdov", "Team": "McLaren", "Status": "Permanent", "Points": 87, "Gap To Leader": 118, "Wins": 0, "Podiums": 2, "Top 10 Finishes": 8, "Best Race Finish": 2, "Highest Grid Position": 1, "Fastest Laps": 1, "Poles": 1, "DOTD": 2, "Penalty Points": 5, "DNF": 1, "Events": 11}, {"Position": 10, "Driver": "Vadym Kvitkov", "Team": "Aston Martin", "Status": "Permanent", "Points": 74, "Gap To Leader": 131, "Wins": 1, "Podiums": 2, "Top 10 Finishes": 5, "Best Race Finish": 1, "Highest Grid Position": 4, "Fastest Laps": 0, "Poles": 0, "DOTD": 0, "Penalty Points": 0, "DNF": 0, "Events": 5}, {"Position": 11, "Driver": "Oleksandr Pantak", "Team": "Cadillac", "Status": "Permanent", "Points": 66, "Gap To Leader": 139, "Wins": 1, "Podiums": 2, "Top 10 Finishes": 6, "Best Race Finish": 1, "Highest Grid Position": 1, "Fastest Laps": 1, "Poles": 2, "DOTD": 1, "Penalty Points": 2, "DNF": 0, "Events": 7}, {"Position": 12, "Driver": "Ilia Vishnevetsky", "Team": "Red Bull", "Status": "Permanent", "Points": 65, "Gap To Leader": 140, "Wins": 0, "Podiums": 2, "Top 10 Finishes": 6, "Best Race Finish": 3, "Highest Grid Position": 1, "Fastest Laps": 0, "Poles": 2, "DOTD": 0, "Penalty Points": 12, "DNF": 4, "Events": 11}, {"Position": 13, "Driver": "Oleksii Pinchuk", "Team": "Audi", "Status": "Permanent", "Points": 50, "Gap To Leader": 155, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 7, "Best Race Finish": 6, "Highest Grid Position": 7, "Fastest Laps": 0, "Poles": 0, "DOTD": 1, "Penalty Points": 3, "DNF": 3, "Events": 12}, {"Position": 14, "Driver": "Mykyta Verner", "Team": null, "Status": "Reserve", "Points": 41, "Gap To Leader": 164, "Wins": 0, "Podiums": 1, "Top 10 Finishes": 4, "Best Race Finish": 3, "Highest Grid Position": 3, "Fastest Laps": 0, "Poles": 0, "DOTD": 1, "Penalty Points": 2, "DNF": 0, "Events": 4}, {"Position": 15, "Driver": "Oleh Dubovyi", "Team": "Mercedes", "Status": "Permanent", "Points": 40, "Gap To Leader": 165, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 4, "Best Race Finish": 8, "Highest Grid Position": 7, "Fastest Laps": 1, "Poles": 0, "DOTD": 0, "Penalty Points": 7, "DNF": 1, "Events": 12}, {"Position": 16, "Driver": "Datian Lozovskyi", "Team": "Williams", "Status": "Permanent", "Points": 36, "Gap To Leader": 169, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 2, "Best Race Finish": 8, "Highest Grid Position": 8, "Fastest Laps": 0, "Poles": 0, "DOTD": 1, "Penalty Points": 7, "DNF": 3, "Events": 13}, {"Position": 17, "Driver": "Arsen Adzhiametov", "Team": "Williams", "Status": "Permanent", "Points": 34, "Gap To Leader": 171, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 2, "Best Race Finish": 7, "Highest Grid Position": 9, "Fastest Laps": 0, "Poles": 0, "DOTD": 0, "Penalty Points": 5, "DNF": 1, "Events": 14}, {"Position": 18, "Driver": "Ivan Solomonov", "Team": "Aston Martin", "Status": "Permanent", "Points": 31, "Gap To Leader": 174, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 4, "Best Race Finish": 5, "Highest Grid Position": 5, "Fastest Laps": 0, "Poles": 0, "DOTD": 1, "Penalty Points": 6, "DNF": 3, "Events": 11}, {"Position": 19, "Driver": "Maksimilian Bulgakov", "Team": "Alpine", "Status": "Permanent", "Points": 30, "Gap To Leader": 175, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 4, "Best Race Finish": 9, "Highest Grid Position": 12, "Fastest Laps": 0, "Poles": 0, "DOTD": 1, "Penalty Points": 6, "DNF": 0, "Events": 13}, {"Position": 20, "Driver": "Max Bobrovnyk", "Team": "Mercedes", "Status": "Permanent", "Points": 21, "Gap To Leader": 184, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 2, "Best Race Finish": 7, "Highest Grid Position": 10, "Fastest Laps": 0, "Poles": 0, "DOTD": 0, "Penalty Points": 17, "DNF": 3, "Events": 8}, {"Position": 21, "Driver": "Artem Fediuk", "Team": null, "Status": "Reserve", "Points": 19, "Gap To Leader": 186, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 2, "Best Race Finish": 6, "Highest Grid Position": 9, "Fastest Laps": 0, "Poles": 0, "DOTD": 0, "Penalty Points": 1, "DNF": 0, "Events": 4}, {"Position": 22, "Driver": "Yurii Rudenko", "Team": "Audi", "Status": "Permanent", "Points": 19, "Gap To Leader": 186, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 3, "Best Race Finish": 8, "Highest Grid Position": 4, "Fastest Laps": 0, "Poles": 0, "DOTD": 1, "Penalty Points": 15, "DNF": 5, "Events": 9}, {"Position": 23, "Driver": "Vadym Lynnyk", "Team": "Ferrari", "Status": "Permanent", "Points": 15, "Gap To Leader": 190, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 1, "Best Race Finish": 10, "Highest Grid Position": 9, "Fastest Laps": 0, "Poles": 0, "DOTD": 0, "Penalty Points": 9, "DNF": 5, "Events": 13}, {"Position": 24, "Driver": "Andrii Shabanov", "Team": null, "Status": "Reserve", "Points": 8, "Gap To Leader": 197, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 1, "Best Race Finish": 7, "Highest Grid Position": 5, "Fastest Laps": 0, "Poles": 0, "DOTD": 0, "Penalty Points": 7, "DNF": 2, "Events": 4}, {"Position": 25, "Driver": "Mykhailo Korolewan", "Team": null, "Status": "Reserve", "Points": 7, "Gap To Leader": 198, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 1, "Best Race Finish": 8, "Highest Grid Position": 6, "Fastest Laps": 0, "Poles": 0, "DOTD": 0, "Penalty Points": 9, "DNF": 1, "Events": 5}, {"Position": 26, "Driver": "Oleksandr Mytrofanov", "Team": null, "Status": "Reserve", "Points": 7, "Gap To Leader": 198, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 1, "Best Race Finish": 10, "Highest Grid Position": 9, "Fastest Laps": 0, "Poles": 0, "DOTD": 0, "Penalty Points": 8, "DNF": 1, "Events": 5}, {"Position": 27, "Driver": "Viktor Vazhnjov", "Team": null, "Status": "Reserve", "Points": 4, "Gap To Leader": 201, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 0, "Best Race Finish": 11, "Highest Grid Position": 12, "Fastest Laps": 0, "Poles": 0, "DOTD": 0, "Penalty Points": 6, "DNF": 0, "Events": 3}, {"Position": 28, "Driver": "Maksym Mykhlyk", "Team": null, "Status": "Reserve", "Points": 4, "Gap To Leader": 201, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 0, "Best Race Finish": 12, "Highest Grid Position": 17, "Fastest Laps": 0, "Poles": 0, "DOTD": 0, "Penalty Points": 4, "DNF": 1, "Events": 6}, {"Position": 29, "Driver": "Oleksandr Godovaniy", "Team": null, "Status": "Reserve", "Points": 1, "Gap To Leader": 204, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 0, "Best Race Finish": 14, "Highest Grid Position": 8, "Fastest Laps": 0, "Poles": 0, "DOTD": 0, "Penalty Points": 4, "DNF": 0, "Events": 1}, {"Position": 30, "Driver": "Andrii Pashynskyi", "Team": null, "Status": "Reserve", "Points": 0, "Gap To Leader": 205, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 0, "Best Race Finish": 17, "Highest Grid Position": 16, "Fastest Laps": 0, "Poles": 0, "DOTD": 0, "Penalty Points": 0, "DNF": 0, "Events": 1}], "teams": [{"Position": 1, "Team": "Haas", "Points": 350, "Gap To Leader": 0, "Wins": 4, "Podiums": 11, "Top 10 Finishes": 23, "Best Race Finish": 1, "Highest Grid Position": 2, "Fastest Laps": 1, "Poles": 0, "Penalty Points": 3, "DNF": 1, "Events": 14}, {"Position": 2, "Team": "McLaren", "Points": 274, "Gap To Leader": 76, "Wins": 1, "Podiums": 9, "Top 10 Finishes": 22, "Best Race Finish": 1, "Highest Grid Position": 1, "Fastest Laps": 3, "Poles": 1, "Penalty Points": 7, "DNF": 1, "Events": 14}, {"Position": 3, "Team": "Aston Martin", "Points": 218, "Gap To Leader": 132, "Wins": 5, "Podiums": 7, "Top 10 Finishes": 13, "Best Race Finish": 1, "Highest Grid Position": 1, "Fastest Laps": 5, "Poles": 4, "Penalty Points": 15, "DNF": 3, "Events": 13}, {"Position": 4, "Team": "Red Bull", "Points": 165, "Gap To Leader": 185, "Wins": 0, "Podiums": 6, "Top 10 Finishes": 14, "Best Race Finish": 2, "Highest Grid Position": 1, "Fastest Laps": 2, "Poles": 4, "Penalty Points": 21, "DNF": 5, "Events": 13}, {"Position": 5, "Team": "Racing Bulls", "Points": 159, "Gap To Leader": 191, "Wins": 2, "Podiums": 4, "Top 10 Finishes": 12, "Best Race Finish": 1, "Highest Grid Position": 1, "Fastest Laps": 1, "Poles": 1, "Penalty Points": 5, "DNF": 1, "Events": 12}, {"Position": 6, "Team": "Alpine", "Points": 147, "Gap To Leader": 203, "Wins": 0, "Podiums": 1, "Top 10 Finishes": 16, "Best Race Finish": 3, "Highest Grid Position": 3, "Fastest Laps": 2, "Poles": 0, "Penalty Points": 18, "DNF": 0, "Events": 14}, {"Position": 7, "Team": "Cadillac", "Points": 107, "Gap To Leader": 243, "Wins": 1, "Podiums": 3, "Top 10 Finishes": 9, "Best Race Finish": 1, "Highest Grid Position": 1, "Fastest Laps": 3, "Poles": 2, "Penalty Points": 20, "DNF": 6, "Events": 13}, {"Position": 8, "Team": "Ferrari", "Points": 104, "Gap To Leader": 246, "Wins": 1, "Podiums": 1, "Top 10 Finishes": 9, "Best Race Finish": 1, "Highest Grid Position": 1, "Fastest Laps": 2, "Poles": 2, "Penalty Points": 17, "DNF": 5, "Events": 13}, {"Position": 9, "Team": "Audi", "Points": 77, "Gap To Leader": 273, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 11, "Best Race Finish": 6, "Highest Grid Position": 4, "Fastest Laps": 0, "Poles": 0, "Penalty Points": 25, "DNF": 11, "Events": 14}, {"Position": 10, "Team": "Williams", "Points": 70, "Gap To Leader": 280, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 4, "Best Race Finish": 7, "Highest Grid Position": 8, "Fastest Laps": 0, "Poles": 0, "Penalty Points": 12, "DNF": 4, "Events": 14}, {"Position": 11, "Team": "Mercedes", "Points": 69, "Gap To Leader": 281, "Wins": 0, "Podiums": 0, "Top 10 Finishes": 7, "Best Race Finish": 7, "Highest Grid Position": 7, "Fastest Laps": 2, "Poles": 0, "Penalty Points": 33, "DNF": 5, "Events": 13}]};
+
+const TEAM_COLORS = {
+  "Alpine": "#2293d1",
+  "Aston Martin": "#229971",
+  "Audi": "#f50537",
+  "Cadillac": "#94a3b8",
+  "Ferrari": "#e8002d",
+  "Haas": "#cbd5e1",
+  "McLaren": "#ff8000",
+  "Mercedes": "#27f4d2",
+  "Racing Bulls": "#6692ff",
+  "Red Bull": "#3671c6",
+  "Williams": "#64c4ff"
+};
+
+const I18N = {
+  ua: {
+    pageTitle: "Турнірна таблиця — Academy",
+    pageSubtitle: "Інтерактивні результати заліку пілотів та команд",
+    searchDriverLabel: "Пошук пілота",
+    searchDriverPlaceholder: "Введіть ім'я пілота...",
+    searchTeamLabel: "Пошук команди",
+    searchTeamPlaceholder: "Введіть назву команди...",
+    teamLabel: "Команда",
+    allTeams: "Усі команди",
+    noTeam: "Без команди",
+    statusLabel: "Статус",
+    allStatuses: "Усі статуси",
+    statusPermanent: "Основний",
+    statusReserve: "Резерв",
+    resetBtn: "Скинути фільтри",
+    shownPrefix: "Показано записів",
+    ofText: "з",
+    sortHint: "Натисніть на заголовок стовпця для сортування",
+    emptyState: "За вибраними фільтрами записів не знайдено.",
+    footer: "F1UA League",
+    leaderLabel: "Чемпіон",
+    tabs: {
+      drivers: { title: "Driver Standings", sub: "Залік пілотів" },
+      teams: { title: "Team Standings", sub: "Кубок конструкторів" }
+    },
+    cols: {
+      "Position": "Поз.",
+      "Driver": "Пілот",
+      "Team": "Команда",
+      "Status": "Статус",
+      "Points": "Очки",
+      "Gap To Leader": "Відст. від чемпіона",
+      "Wins": "Перемоги",
+      "Podiums": "Подіуми",
+      "Top 10 Finishes": "Топ-10",
+      "Best Race Finish": "Найкр. фініш",
+      "Highest Grid Position": "Найкр. старт",
+      "Fastest Laps": "Найшв. кола",
+      "Poles": "Поули",
+      "DOTD": "DOTD",
+      "Penalty Points": "Штрафні бали",
+      "DNF": "Сходи (DNF)",
+      "Events": "Етапи"
+    },
+    kpi: {
+      driversCount: "Пілотів у вибірці",
+      teamsCount: "Команд у вибірці",
+      leader: "Чемпіон",
+      points: "очок",
+      totalWins: "Усього перемог",
+      totalPodiums: "Усього подіумів",
+      gapTop2: "Розрив P1 — P2",
+      avgPoints: "Середні очки",
+      eventsMax: "Макс. етапів"
+    }
+  },
+  en: {
+    pageTitle: "Championship Standings — Academy",
+    pageSubtitle: "Interactive driver and constructor standings dashboard",
+    searchDriverLabel: "Search Driver",
+    searchDriverPlaceholder: "Enter driver name...",
+    searchTeamLabel: "Search Team",
+    searchTeamPlaceholder: "Enter team name...",
+    teamLabel: "Team",
+    allTeams: "All Teams",
+    noTeam: "No Team",
+    statusLabel: "Status",
+    allStatuses: "All Statuses",
+    statusPermanent: "Permanent",
+    statusReserve: "Reserve",
+    resetBtn: "Reset Filters",
+    shownPrefix: "Showing entries",
+    ofText: "of",
+    sortHint: "Click any column header to sort",
+    emptyState: "No entries match the selected filters.",
+    footer: "F1UA League",
+    leaderLabel: "Champion",
+    tabs: {
+      drivers: { title: "Driver Standings", sub: "Drivers' championship" },
+      teams: { title: "Team Standings", sub: "Constructors' championship" }
+    },
+    cols: {
+      "Position": "Pos",
+      "Driver": "Driver",
+      "Team": "Team",
+      "Status": "Status",
+      "Points": "Points",
+      "Gap To Leader": "Gap to Champion",
+      "Wins": "Wins",
+      "Podiums": "Podiums",
+      "Top 10 Finishes": "Top 10",
+      "Best Race Finish": "Best Finish",
+      "Highest Grid Position": "Best Grid",
+      "Fastest Laps": "Fastest Laps",
+      "Poles": "Poles",
+      "DOTD": "DOTD",
+      "Penalty Points": "Pen. Pts",
+      "DNF": "DNF",
+      "Events": "Events"
+    },
+    kpi: {
+      driversCount: "Drivers in View",
+      teamsCount: "Teams in View",
+      leader: "Champion",
+      points: "pts",
+      totalWins: "Total Wins",
+      totalPodiums: "Total Podiums",
+      gapTop2: "P1 — P2 Gap",
+      avgPoints: "Avg Points",
+      eventsMax: "Max Events"
+    }
+  }
+};
+
+const TAB_KEYS = ["drivers", "teams"];
+
+let state = {
+  lang: "ua",
+  tab: "drivers",
+  search: "",
+  team: "all",
+  status: "all",
+  sortCol: "Position",
+  sortDir: "asc"
+};
+
+function getColumns(tabKey) {
+  const rows = RAW_DATA[tabKey] || [];
+  if (!rows.length) return [];
+  return Object.keys(rows[0]);
+}
+
+function renderTabs() {
+  const grid = document.getElementById("tabsGrid");
+  const t = I18N[state.lang].tabs;
+  grid.innerHTML = TAB_KEYS.map(key => {
+    const active = state.tab === key ? "active" : "";
+    const count = RAW_DATA[key].length;
+    return `
+      <button class="tab-btn ${active}" data-tab="${key}">
+        <div>
+          <div class="tab-label">${t[key].title}</div>
+          <div class="tab-sub">${t[key].sub}</div>
+        </div>
+        <span class="tab-count">${count}</span>
+      </button>
+    `;
+  }).join("");
+
+  grid.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.tab = btn.dataset.tab;
+      state.search = "";
+      state.team = "all";
+      state.status = "all";
+      state.sortCol = "Position";
+      state.sortDir = "asc";
+      document.getElementById("searchInput").value = "";
+      renderAll();
+    });
+  });
+}
+
+function populateFilters() {
+  const t = I18N[state.lang];
+  const teamGroup = document.getElementById("teamFilterGroup");
+  const statusGroup = document.getElementById("statusFilterGroup");
+
+  if (state.tab === "drivers") {
+    teamGroup.style.display = "flex";
+    statusGroup.style.display = "flex";
+
+    const teamSel = document.getElementById("filterTeam");
+    const currentTeam = state.team;
+    const teams = Array.from(new Set(RAW_DATA.drivers.map(r => r.Team).filter(Boolean))).sort();
+    teamSel.innerHTML = `<option value="all">${t.allTeams}</option>` +
+      teams.map(tm => `<option value="${tm}">${tm}</option>`).join("") +
+      `<option value="__none__">${t.noTeam}</option>`;
+    if (currentTeam === "__none__" || teams.includes(currentTeam)) {
+      teamSel.value = currentTeam;
+    } else {
+      state.team = "all";
+      teamSel.value = "all";
+    }
+
+    const statusSel = document.getElementById("filterStatus");
+    const currentStatus = state.status;
+    statusSel.innerHTML = `
+      <option value="all">${t.allStatuses}</option>
+      <option value="Permanent">${t.statusPermanent}</option>
+      <option value="Reserve">${t.statusReserve}</option>
+    `;
+    statusSel.value = currentStatus;
+  } else {
+    teamGroup.style.display = "none";
+    statusGroup.style.display = "none";
+  }
+}
+
+function getFilteredRows() {
+  const q = state.search.trim().toLowerCase();
+  return RAW_DATA[state.tab].filter(r => {
+    if (state.tab === "drivers") {
+      if (state.team === "__none__" && r.Team) return false;
+      if (state.team !== "all" && state.team !== "__none__" && r.Team !== state.team) return false;
+      if (state.status !== "all" && r.Status !== state.status) return false;
+      if (q && !(String(r.Driver || "").toLowerCase().includes(q))) return false;
+    } else {
+      if (q && !(String(r.Team || "").toLowerCase().includes(q))) return false;
+    }
+    return true;
+  });
+}
+
+function sortRows(rows) {
+  const col = state.sortCol;
+  const dir = state.sortDir === "asc" ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const va = a[col];
+    const vb = b[col];
+    if (va === null || va === undefined || va === "") return 1;
+    if (vb === null || vb === undefined || vb === "") return -1;
+
+    if (typeof va === "number" && typeof vb === "number") {
+      if (va !== vb) return (va - vb) * dir;
+      return a.Position - b.Position;
+    }
+    return String(va).localeCompare(String(vb)) * dir;
+  });
+}
+
+function renderKPIs(rows) {
+  const k = I18N[state.lang].kpi;
+  const fullData = RAW_DATA[state.tab];
+  const leader = rows.reduce((best, r) => (r.Points > (best?.Points ?? -1) ? r : best), null);
+  const totalWins = rows.reduce((s, r) => s + (Number(r.Wins) || 0), 0);
+  const totalPodiums = rows.reduce((s, r) => s + (Number(r.Podiums) || 0), 0);
+  const maxEvents = rows.reduce((m, r) => Math.max(m, Number(r.Events) || 0), 0);
+  const avgPts = rows.length ? (rows.reduce((s, r) => s + (Number(r.Points) || 0), 0) / rows.length).toFixed(1) : "—";
+
+  const sortedFull = [...fullData].sort((a, b) => b.Points - a.Points);
+  const gapTop2 = sortedFull.length >= 2 ? sortedFull[0].Points - sortedFull[1].Points : 0;
+
+  const leaderName = leader ? (state.tab === "drivers" ? leader.Driver : leader.Team) : "—";
+  const leaderSub = leader ? `${leader.Points} ${k.points} • ${leader.Wins} W / ${leader.Podiums} P` : "—";
+
+  const cards = [
+    {
+      label: state.tab === "drivers" ? k.driversCount : k.teamsCount,
+      val: rows.length,
+      sub: `${k.eventsMax}: ${maxEvents}`
+    },
+    {
+      label: k.leader,
+      val: leaderName,
+      sub: leaderSub
+    },
+    {
+      label: k.gapTop2,
+      val: `${gapTop2} ${k.points}`,
+      sub: `${k.avgPoints}: ${avgPts}`
+    },
+    {
+      label: k.totalWins,
+      val: totalWins,
+      sub: `${k.totalPodiums}: ${totalPodiums}`
+    }
+  ];
+
+  document.getElementById("kpiGrid").innerHTML = cards.map(c => `
+    <div class="kpi-card">
+      <div class="kpi-label">${c.label}</div>
+      <div class="kpi-val" style="font-size:${String(c.val).length > 14 ? '18px' : '24px'}">${c.val}</div>
+      <div class="kpi-sub">${c.sub}</div>
+    </div>
+  `).join("");
+}
+
+function formatCell(col, val, maxPts) {
+  const t = I18N[state.lang];
+  if (val === null || val === undefined || val === "") {
+    return `<span class="muted">—</span>`;
+  }
+  if (col === "Position") {
+    const pCls = val === 1 ? "pos-1" : val === 2 ? "pos-2" : val === 3 ? "pos-3" : "";
+    return `<span class="pos-badge ${pCls}">${val}</span>`;
+  }
+  if (col === "Driver") {
+    return `<span class="driver-name">${val}</span>`;
+  }
+  if (col === "Team") {
+    const color = TEAM_COLORS[val] || "#10b981";
+    return `<span class="team-cell"><span class="team-dot" style="background:${color}"></span>${val}</span>`;
+  }
+  if (col === "Status") {
+    const isPerm = String(val).toLowerCase() === "permanent";
+    const label = isPerm ? t.statusPermanent : t.statusReserve;
+    const cls = isPerm ? "status-permanent" : "status-reserve";
+    return `<span class="status-pill ${cls}">${label}</span>`;
+  }
+  if (col === "Points") {
+    const num = Number(val);
+    const pct = maxPts > 0 ? Math.max(0, Math.min(100, (num / maxPts) * 100)) : 0;
+    return `<div class="metric-bar-wrap"><span class="rating-val">${num}</span><div class="metric-bar"><div class="metric-bar-fill" style="width:${pct}%"></div></div></div>`;
+  }
+  if (col === "Gap To Leader") {
+    const num = Number(val);
+    if (num === 0) return `<span class="gap-leader">${t.leaderLabel}</span>`;
+    return `<span class="muted">-${num}</span>`;
+  }
+  if (col === "Wins" || col === "Podiums" || col === "Poles" || col === "Fastest Laps" || col === "DOTD") {
+    const num = Number(val);
+    return num === 0 ? `<span class="muted">0</span>` : `<strong>${num}</strong>`;
+  }
+  if (col === "Penalty Points" || col === "DNF") {
+    const num = Number(val);
+    if (num === 0) return `<span class="muted">0</span>`;
+    return `<span style="color:#fca5a5;font-weight:700;">${num}</span>`;
+  }
+  return String(val);
+}
+
+function renderTable(rows) {
+  const cols = getColumns(state.tab);
+  const t = I18N[state.lang];
+  const thead = document.getElementById("tableHead");
+  const tbody = document.getElementById("tableBody");
+  const empty = document.getElementById("emptyState");
+  const maxPts = RAW_DATA[state.tab].reduce((m, r) => Math.max(m, Number(r.Points) || 0), 0);
+
+  thead.innerHTML = `<tr>` + cols.map(c => {
+    const isSorted = state.sortCol === c;
+    const arrow = isSorted ? (state.sortDir === "asc" ? "▲" : "▼") : "↕";
+    return `<th class="${isSorted ? "sorted" : ""}" data-col="${c}">${t.cols[c] || c}<span class="sort-arrow">${arrow}</span></th>`;
+  }).join("") + `</tr>`;
+
+  thead.querySelectorAll("th").forEach(th => {
+    th.addEventListener("click", () => {
+      const col = th.dataset.col;
+      if (state.sortCol === col) {
+        state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+      } else {
+        state.sortCol = col;
+        const descCols = ["Points", "Wins", "Podiums", "Top 10 Finishes", "Fastest Laps", "Poles", "DOTD", "Penalty Points", "DNF", "Events"];
+        state.sortDir = descCols.includes(col) ? "desc" : "asc";
+      }
+      renderTable(sortRows(getFilteredRows()));
+    });
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = "";
+    empty.style.display = "block";
+    empty.textContent = t.emptyState;
+  } else {
+    empty.style.display = "none";
+    tbody.innerHTML = rows.map(r => `<tr>` + cols.map(c => `<td>${formatCell(c, r[c], maxPts)}</td>`).join("") + `</tr>`).join("");
+  }
+
+  document.getElementById("rowsInfo").textContent = `${t.shownPrefix}: ${rows.length} ${t.ofText} ${RAW_DATA[state.tab].length}`;
+}
+
+function updateStaticTexts() {
+  const t = I18N[state.lang];
+  document.documentElement.lang = state.lang === "ua" ? "uk" : "en";
+  document.getElementById("pageTitle").textContent = t.pageTitle;
+  document.getElementById("pageSubtitle").textContent = t.pageSubtitle;
+
+  if (state.tab === "drivers") {
+    document.getElementById("lblSearch").textContent = t.searchDriverLabel;
+    document.getElementById("searchInput").placeholder = t.searchDriverPlaceholder;
+  } else {
+    document.getElementById("lblSearch").textContent = t.searchTeamLabel;
+    document.getElementById("searchInput").placeholder = t.searchTeamPlaceholder;
+  }
+
+  document.getElementById("lblTeam").textContent = t.teamLabel;
+  document.getElementById("lblStatus").textContent = t.statusLabel;
+  document.getElementById("resetBtn").textContent = t.resetBtn;
+  document.getElementById("sortHint").textContent = t.sortHint;
+  document.getElementById("footerText").textContent = t.footer;
+
+  document.getElementById("btnUa").classList.toggle("active", state.lang === "ua");
+  document.getElementById("btnEn").classList.toggle("active", state.lang === "en");
+}
+
+function renderAll() {
+  updateStaticTexts();
+  renderTabs();
+  populateFilters();
+  const filtered = getFilteredRows();
+  renderKPIs(filtered);
+  renderTable(sortRows(filtered));
+}
+
+// Event listeners
+document.getElementById("btnUa").addEventListener("click", () => {
+  state.lang = "ua";
+  renderAll();
+});
+document.getElementById("btnEn").addEventListener("click", () => {
+  state.lang = "en";
+  renderAll();
+});
+document.getElementById("searchInput").addEventListener("input", e => {
+  state.search = e.target.value;
+  const filtered = getFilteredRows();
+  renderKPIs(filtered);
+  renderTable(sortRows(filtered));
+});
+document.getElementById("filterTeam").addEventListener("change", e => {
+  state.team = e.target.value;
+  const filtered = getFilteredRows();
+  renderKPIs(filtered);
+  renderTable(sortRows(filtered));
+});
+document.getElementById("filterStatus").addEventListener("change", e => {
+  state.status = e.target.value;
+  const filtered = getFilteredRows();
+  renderKPIs(filtered);
+  renderTable(sortRows(filtered));
+});
+document.getElementById("resetBtn").addEventListener("click", () => {
+  state.search = "";
+  state.team = "all";
+  state.status = "all";
+  state.sortCol = "Position";
+  state.sortDir = "asc";
+  document.getElementById("searchInput").value = "";
+  renderAll();
+});
+
+renderAll();
+</script>
+</body>
+</html>
